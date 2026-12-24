@@ -236,3 +236,83 @@ and actions unchanged. Both themes must stay coherent, gold stays
 reserved for together items, and the board must remain readable and
 uncluttered at phone width.
 ```
+
+---
+
+## (e) External board (Cloudflare Worker + KV)
+
+Optional PIN-gated page for kids (chores, morning check-in) and others
+without a main-dashboard account. Full design: [EXTERNAL-BOARD.md](EXTERNAL-BOARD.md).
+**No real names, domains, or PINs in chat or git** — use Me, Spouse,
+Child 1, Child 2, Pets placeholders until deploy.
+
+```text
+Goal: deploy a single Cloudflare Worker + KV namespace that hosts our
+household external board — one HTTPS URL, PIN login, sanitized views
+per person, chore check-offs, login check-in log, and "Request update"
+write-back. The morning snapshot lives in KV (not a separate private
+git repo). Our main-board assistant will publish snapshots via an
+authenticated API.
+
+Before coding:
+1. Check whether Cloudflare Skills, the Cloudflare MCP server, or
+   Wrangler is already available in this environment.
+2. If not, fetch https://developers.cloudflare.com/agent-setup/prompt.md
+   and follow it completely (install skills/MCP, optional cf CLI).
+   Complete OAuth/browser authorization when prompted — do not ask
+   me to run dashboard steps you can do via Wrangler/MCP.
+3. Ask me only for: whether I have a Cloudflare account (create one at
+   dash.cloudflare.com if not), and the 4-digit PINs I want for Child 1,
+   Child 2, and an optional parent view. Never commit raw PINs.
+
+Implement:
+1. New folder (e.g. external-board-worker/) with wrangler.toml and
+   src/index.ts or src/index.js.
+2. Create a KV namespace; bind it as BOARD_KV (snapshot + mutable
+   state with clear key prefixes: snapshot, login-log, checkoffs,
+   request-update, rate-limit counters).
+3. Single-page HTML UI served from the Worker: large PIN keypad,
+   session cookie after login, "switch user" logout, per-viewer
+   sanitized content (today + week + family events + that person's
+   todos only), honest last-updated timestamp from snapshot metadata,
+   <meta name="robots" content="noindex">. Zero finances, presence,
+   work/class details, or non-household people.
+4. Endpoints:
+   - POST /api/login — verify PIN against stored hashes, rate-limit
+     failed attempts (lockout after N tries per IP), log who/when to
+     KV, set HttpOnly signed session cookie.
+   - GET / — require session; render the correct view for that viewer.
+   - POST /api/checkoff — session required; record item id, viewer, time.
+   - POST /api/request-update — session required; set flag in KV.
+   - POST /api/logout — clear session.
+   - POST /api/publish — Authorization: Bearer <PUBLISH_TOKEN>; body is
+     snapshot JSON (and optional pre-rendered fragments) + lastUpdated.
+5. Secrets via wrangler secret put only: PUBLISH_TOKEN (generate a long
+   random value), SESSION_SECRET, and bcrypt/argon2 hashes for each PIN
+   (PIN_HASH_CHILD_1, PIN_HASH_CHILD_2, PIN_HASH_PARENT if used). Add
+   .dev.vars.example with names only, never values. Ensure .gitignore
+   covers .dev.vars and .wrangler/.
+
+Deploy and verify:
+1. wrangler deploy; record the https://*.workers.dev URL (or note if we
+   still need a custom domain).
+2. Test each PIN loads the correct view; wrong PINs rate-limit.
+3. Check off a chore; confirm KV persistence and that a republish still
+   respects check-off state (or document merge rules).
+4. Confirm login log entry after each successful PIN login.
+5. POST a test snapshot via /api/publish; confirm last-updated changes
+   on the live page.
+
+Deliver back to me:
+- Worker URL and repo path
+- Exact publish command shape (curl example with placeholder token)
+- List of wrangler secrets set (names only)
+- How our main-board assistant should poll check-offs, login log, and
+  request-update flags (KV keys or optional GET APIs)
+- One-paragraph maintenance reminder aligned with EXTERNAL-BOARD.md
+
+Privacy: sanitized snapshot only; no PII in logs or sample data; grep
+the diff before commit. If this Worker lives inside the Muse dashboard
+repo, keep it in a clearly named subfolder; do not mix secrets into
+starter/ or CONFIG blocks.
+```

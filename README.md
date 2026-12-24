@@ -81,6 +81,11 @@ anything is sent.
 
 ## Quick start (60 seconds)
 
+**Give this repo to your assistant.** Paste the repository URL and say
+you want a household command board; point it at [BUILD-PROMPTS.md](BUILD-PROMPTS.md)
+— **(a)** for a shared hosted space, **(b)** for the local starter,
+**(e)** for the optional kids' external board on Cloudflare Worker + KV.
+
 1. Open `starter/index.html` in any modern browser. No build step, no
    server, no dependencies. It runs from `file://`.
 2. You will see a template household with generic labels — **Me,
@@ -109,8 +114,8 @@ anything is sent.
 | `DATA-MODEL.md` | Item schema and the suggested backend/action API |
 | `SOURCES.md` | Where an assistant pulls board information from: feeds, cadence, access, privacy, first-week setup |
 | `DAILY-HERO.md` | The daily overview-image system: rotation, prompt template, guardrails |
-| `EXTERNAL-BOARD.md` | Optional workflow: a PIN-login external page (kids' chores, check-in log) fed by a morning snapshot |
-| `BUILD-PROMPTS.md` | Copy-paste prompts to rebuild this as a shared AI-maintained space, a local app, or a restyle |
+| `EXTERNAL-BOARD.md` | Optional workflow: PIN-gated external page (kids' chores, check-in log) on Cloudflare Worker + KV, snapshot published by your assistant |
+| `BUILD-PROMPTS.md` | Copy-paste prompts: shared AI space, local app, maintenance protocol, restyle, external board |
 | `PRIVACY-CHECKLIST.md` | What to keep off a shared board; de-identification checklist |
 | `LICENSE` | MIT-style license, no names attached |
 
@@ -120,8 +125,9 @@ The static starter has the filter pills (All / Family / individuals /
 Pets), **Planning** (request-and-confirm, with a **+ New Plan**
 button), **Plan a day** (ranked days with a labeled fit score, 100 =
 best), firmness, year view, a snap-grid mosaic, Todos & Chores, and a
-Work drawer. The [external board](EXTERNAL-BOARD.md) needs a server
-and is not part of it. See [FRAMEWORK.md](FRAMEWORK.md#optional-modules).
+Work drawer. The [external board](EXTERNAL-BOARD.md) is a separate
+Cloudflare Worker (not in the static starter). See
+[FRAMEWORK.md](FRAMEWORK.md#optional-modules).
 
 ## Two adoption paths
 
