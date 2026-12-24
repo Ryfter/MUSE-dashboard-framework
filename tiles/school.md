@@ -22,4 +22,4 @@
 
 ## Prompt — pulling in this tile's information
 
-> Read: children-category items; school notices only from sources the adults authorized. Cadence: on change; deadline sweep weekly. Write back: `addItem` with date/owner when told. Never include grades, disciplinary, health, or custody detail; never message a school or teacher from the board.
+> Read: children-category items; school notices only from sources the adults authorized. Cadence: on change; deadline sweep weekly. Write back: `addItem` with date/owner when told. Never include grades, disciplinary, health, or custody detail; never message a school or teacher from the board. Weekly watch pattern: [SOURCES.md](../SOURCES.md).

@@ -44,3 +44,4 @@ tile bottoms do NOT have to be even (preferable, never required).
 > Write back: `addItem` when an adult assigns a todo; mark done with
 > who/when when a check-off syncs in. Never assign a chore nobody
 > asked for, and never report a check-in that did not happen.
+> Sources: [SOURCES.md](../SOURCES.md).

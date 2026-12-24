@@ -24,11 +24,12 @@ The one record type behind every tile and drawer.
   "amount": -92.40,             // money items only; signed dollars, or null
   "direction": "out",           // "in" | "out" | "" (derived from amount sign)
   "bucket": "",                 // meals only: week | requests | favorites
-  "source": "Calendar",         // Manual | Calendar | Email | Phone | Assistant
+  "source": "Calendar",         // Manual | Calendar | Email | Phone | Web | Assistant
   "done": false,
   "recurring": "",              // "" | "Every week" | "Every 2 weeks" | "Every month" | "Every year"
   "headsUp": true,              // needs action soon → Heads-Up tile
-  "highlighted": false          // flagged more important: gold glow, sorts first, pins to ★ strip
+  "highlighted": false,         // flagged more important: gold glow, sorts first, pins to ★ strip
+  "firmness": "fixed"           // optional module: fixed | key | tentative
 }
 ```
 
@@ -51,6 +52,11 @@ Rules:
   their section glow. Done items leave the strip. Either adult (or
   their assistant) may flag/unflag; it is a human judgment, never
   inferred.
+- **Firmness and Planning.** An unconfirmed plan is an item with
+  `firmness: "tentative"` and `headsUp: true`; confirming it sets
+  `fixed` or `key`. Plan a day scores are derived, never stored.
+- **Source attribution.** Set `source` to where the fact came from
+  ([SOURCES.md](SOURCES.md)).
 - **Escape on render.** Item text is user input; render with
   `textContent`/framework escaping, never raw HTML injection.
 

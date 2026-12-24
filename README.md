@@ -64,7 +64,8 @@ What's in this repo: the framework and its rules
 ([FRAMEWORK.md](FRAMEWORK.md)), a working starter you can open in a
 browser ([starter/](starter/)), the tile registry and per-tile specs
 ([TILES.md](TILES.md), [tiles/](tiles/)), the data model and action
-API ([DATA-MODEL.md](DATA-MODEL.md)), the daily hero system
+API ([DATA-MODEL.md](DATA-MODEL.md)), a data-sources guide
+([SOURCES.md](SOURCES.md)), the daily hero system
 ([DAILY-HERO.md](DAILY-HERO.md)), copy-paste build prompts for a
 shared assistant space or a local build
 ([BUILD-PROMPTS.md](BUILD-PROMPTS.md)), and a privacy checklist for
@@ -106,11 +107,21 @@ anything is sent.
 | `CONTRIBUTING.md` | How anyone recommends a new tile — including the assistant-drafted, prefilled submission flow |
 | `starter/` | Working sanitized starter (`index.html`, `styles.css`, `app.js`) |
 | `DATA-MODEL.md` | Item schema and the suggested backend/action API |
+| `SOURCES.md` | Where an assistant pulls board information from: feeds, cadence, access, privacy, first-week setup |
 | `DAILY-HERO.md` | The daily overview-image system: rotation, prompt template, guardrails |
 | `EXTERNAL-BOARD.md` | Optional workflow: a PIN-login external page (kids' chores, check-in log) fed by a morning snapshot |
 | `BUILD-PROMPTS.md` | Copy-paste prompts to rebuild this as a shared AI-maintained space, a local app, or a restyle |
 | `PRIVACY-CHECKLIST.md` | What to keep off a shared board; de-identification checklist |
 | `LICENSE` | MIT-style license, no names attached |
+
+## Current design beyond the starter
+
+The design includes features the static starter does not yet have:
+filter pills All / Family / individuals / Pets with tooltips,
+**Planning** (request-and-confirm, with a **+ New Plan** button),
+**Plan a day** (ranked days with a labeled fit score, 100 = best),
+firmness, year view, a snap grid with resize detents and guide lines,
+and a Work drawer. See [FRAMEWORK.md](FRAMEWORK.md#optional-modules).
 
 ## Two adoption paths
 

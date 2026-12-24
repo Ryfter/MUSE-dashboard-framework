@@ -6,6 +6,9 @@ browser, a grandparent, a housesitter. One page, a PIN login, and the
 PIN decides whose view loads. The adults keep the full board; the
 external page shows a sanitized summary plus that person's todos.
 
+For where the board's own information comes from, see
+[SOURCES.md](SOURCES.md).
+
 This is optional. Add it when someone in the household needs the board
 "as is" but has no account on the main dashboard — the classic case is
 a chore list a kid can open every morning.

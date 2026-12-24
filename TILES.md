@@ -36,7 +36,7 @@ Every tile declares:
 | `render` | The render contract: what the tile shows, in what order, what is tappable. |
 | `empty` | Empty-state behavior. Honest and specific ("Nothing on the board"), never filler fiction. May hide itself only if the spec says so (the highlighted strip does). |
 | `highlight` | How highlighted items behave here: sort first, glow the section, or not applicable (ambient tiles). |
-| `memberFilter` | How the member pills affect it: filter items, dim non-selected, or ignore (weather, clock). Filtering to a person always still shows Together items. |
+| `memberFilter` | How the member pills affect it: filter items, dim non-selected, or ignore (weather, clock). Pills are All / Family / individuals / Pets; filtering to a person always still shows Family (together) items. |
 | `privacy` | What must never enter this tile's data, and what must never leave the household if it is shared/screenshotted. |
 | `prompt` | The assistant prompt that pulls in / refreshes this tile's information (below). |
 
@@ -46,7 +46,8 @@ Every tile spec carries a copy-paste prompt for the household's
 assistant. It must state:
 
 1. **What to read** — which board items/categories, which external
-   source, which messages/calendar the person has authorized.
+   source, which messages/calendar the person has authorized
+   ([SOURCES.md](SOURCES.md) lists recommended sources).
 2. **How often** — on change, each morning, weekly, only when asked.
    Default to the least frequent cadence that keeps it true.
 3. **What to write back** — through the action API in
@@ -126,6 +127,10 @@ Rules of the registry:
   beat padded emptiness.
 - **Span is a hint.** The grid clamps spans to the live column count;
   on phones tiles go single-column at natural height.
+- **Resizing snaps.** Where drag-resize is built, tiles snap to the
+  size detents and guide lines preview the result.
+- **Status pills sit under the title**, small and uniform across
+  tiles.
 - **Now + about a week, big-deal only** (FRAMEWORK principle 1). A
   tile that wants more must justify it — the highlighted strip is
   the one standing exception, because a human flagged it.

@@ -16,10 +16,12 @@
 
 **Member filter.** Applies per item; Together always shows. Days with no matching items still render (the week shape is the point) unless filtered view chooses otherwise — say which.
 
+**Firmness and planning.** With the optional modules on, tentative items never read as solid, and unconfirmed plans are marked as such.
+
 **Privacy.** School/work entries: days, times, places only. No enrollment, grades, or confidential detail, ever.
 
 **Layout.** Slides up beside shorter tiles; height follows the busiest visible days. Bottoms need not be even. Content-sized and top-aligned; tile bottoms do NOT have to be even (preferable, never required) — never stretch or vertically center content to match a neighbor.
 
 ## Prompt — pulling in this tile's information
 
-> Read: dated items in the window. Cadence: on change; a weekly look-ahead sweep may flag (not move) items about to enter the window. Write back: `addItem` with explicit date/owner when told. Never reschedule anything on your own, never duplicate joint plans per calendar, never pull in a full calendar the person did not ask to mirror.
+> Read: dated items in the window. Cadence: on change; a weekly look-ahead sweep may flag (not move) items about to enter the window. Write back: `addItem` with explicit date/owner when told. Never reschedule anything on your own, never duplicate joint plans per calendar, never pull in a full calendar the person did not ask to mirror. Sources: [SOURCES.md](../SOURCES.md).

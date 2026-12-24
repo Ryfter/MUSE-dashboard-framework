@@ -19,8 +19,8 @@ Share it with [spouse] at edit access.
 
 Design: a collapsible hero banner (daily overview image, date +
 large serif title overlaid, caption pill, hide/show remembered per
-viewer), a sticky command bar (member filter pills Everyone/each
-member/Together, All toggle and Show done toggle on the same line,
+viewer), a sticky command bar (filter pills All/Family/each
+individual/Pets with tooltips, All toggle and Show done toggle on the same line,
 theme toggle, + Add), and a resizable bento mosaic of tiles:
 Today's Briefing (plain-language headline + home tonight / heads-ups
 / finances counts), live weather for [town] via Open-Meteo with an
@@ -29,7 +29,9 @@ Needed, Tonight House Pulse, Pets with AM/PM med check-off, Family
 Radar (presence Home/Out/Working/Not set with last-updated
 timestamps), This Week Day by Day (rolling 7 days from today,
 expandable), Meals and Children & School quick tiles. Tiles resize
-1x1/2x1/3x1/1x2/2x2 clamped to column count, persisted per viewer.
+on a snap grid with 1x1/2x1/3x1/1x2/2x2 detents and guide lines,
+clamped to column count, persisted per viewer. Status pills are small,
+uniform, and sit under each tile title.
 Dark forest-green and warm cream themes, Fraunces + Inter, pill
 navigation, spotlight hover, dashed empty states.
 
@@ -37,7 +39,15 @@ Drawers slide out from right-edge tabs (bottom dock + slide-up sheet
 on phones): Finances, Children & School, Meals & Food (this week /
 requests / rotation favourites), Home & Car, Pets, Family Dates
 (recurring birthdays with turning ages + holidays, rolling forward),
-Classes / Work (days, times, places only).
+Classes / Work (days, times, places only), and a Work drawer (work
+days and times only) if we track work separately.
+
+Planning: a + New Plan button files a request; the other adult
+confirms; unconfirmed plans show as tentative.
+Plan a day: rank upcoming days for a goal, each with a labeled fit
+score (100 = best) and the reasons.
+Firmness on every item (fixed / key / tentative) and a year view
+(month heatmaps, together time in gold).
 
 Rules that must hold:
 - Dashboard = current things, now + about a week, big-deal only.
@@ -54,8 +64,8 @@ Rules that must hold:
   section, sorts first in its section, and open highlighted items
   pin to a ★ Highlighted strip at the head of the dashboard
   regardless of date (hidden when empty; done items leave it).
-- Member filtering: a person sees their items plus Together items;
-  Together shows only joint items. Joint plans are one shared entry.
+- Member filtering: a person sees their items plus Family items;
+  Family shows only joint items. Joint plans are one shared entry.
 - Honest states: no fake sync claims, labeled sample data only until
   replaced, presence always shows staleness, weather offline says so.
 - Escape all user text on render. Add/edit/delete, check-off, toasts,
@@ -63,7 +73,7 @@ Rules that must hold:
 
 Data: one item type {id, title, detail, category, kind, who, date,
 timeLabel, amount, direction, bucket, source, done, recurring,
-headsUp, highlighted}; presence per member with updatedAt; med log by date; money
+headsUp, highlighted, firmness}; presence per member with updatedAt; med log by date; money
 snapshot {balanceCents, asOf, note}; hero record {date, caption,
 style, image}. Persist server-side so everyone sees the same board;
 theme/banner/tile sizes/filter/toggles are per-viewer preferences.
@@ -102,11 +112,12 @@ step, runs from file://) in this folder: index.html, styles.css,
 app.js.
 
 Layout: collapsible hero banner with date + serif title overlay and
-a caption pill; sticky command bar with member filter pills
-(Everyone/[members]/Together), All toggle + Show done toggle on the
+a caption pill; sticky command bar with filter pills
+(All/Family/[members]/Pets, each with a tooltip), All toggle + Show done toggle on the
 same line, reset-grid, dark/light theme toggle, + Add button;
-resizable bento mosaic (CSS grid, dense flow, tiles cycle
-1x1/2x1/3x1/1x2/2x2 clamped to live column count, sizes persisted);
+resizable bento mosaic (CSS grid, dense flow, tiles snap to
+1x1/2x1/3x1/1x2/2x2 detents with guide lines, clamped to live column
+count, sizes persisted; small uniform status pills under titles);
 right-edge vertical drawer tabs that become a bottom dock on phones;
 slide-out drawer (bottom sheet on phones); add/edit modal; toasts.
 
@@ -121,12 +132,16 @@ Meals and Children & School quick tiles.
 Drawers: Finances (computed incoming/bills this week; balance only
 here), Children & School, Meals (week/requests/favourites), Home & Car,
 Pets, Family Dates (recurring, rolling forward), Classes / Work
-(days/times/places only).
+(days/times/places only), Work (work days and times only).
+
+Planning (+ New Plan, request-and-confirm, tentative until
+confirmed), Plan a day (ranked days with a labeled fit score,
+100 = best), firmness (fixed/key/tentative), and a year view.
 
 State in localStorage: items, presence, med log, tile sizes, theme,
 banner, toggles, filter. Item schema: {id, title, detail, category,
 kind, who, date, timeLabel, amount, direction, bucket, source, done,
-recurring, headsUp, highlighted}. Every item gets a tiny
+recurring, headsUp, highlighted, firmness}. Every item gets a tiny
 checkbox-plus-star highlight toggle: highlighted items glow gold,
 sort first in their section, and pin to a ★ Highlighted strip at
 the head of the dashboard regardless of date. Render user text with textContent only — no
@@ -164,9 +179,9 @@ of truth for household coordination. Rules:
    money in briefings or summaries.
 5. Classes/work: days, times, places only. Never student details,
    grades, enrollment, or work-confidential material. Ever.
-6. Request/confirm for the unplanned. When one household member's
+6. Planning (request-and-confirm). When one household member's
    plan needs the other's agreement ("we need to be there by 5"),
-   file it as a request (heads-up, tentative) and notify the other
+   or they use + New Plan, file it as a request (heads-up, tentative) and notify the other
    assistant; on confirmation, mark it firm. Nothing tentative gets
    treated as solid in briefings.
 7. Firmness (optional module): every item may carry fixed / key /
@@ -181,8 +196,9 @@ of truth for household coordination. Rules:
    today + coming up. Either assistant may trigger a refresh after a
    big board change; the image never depicts money or confidential
    material, and never claims likenesses.
-10. Optional modules when wanted: find-a-day (ranked days for dinner
-    together / both free, with reasons), year view (month heatmaps,
+10. Optional modules when wanted: Plan a day (ranked days for dinner
+    together / both free, with a labeled fit score, 100 = best, and
+    reasons), year view (month heatmaps,
     together time in gold). Build them on the same data; don't fork
     the truth.
 11. Highlighting: when your person says something matters more
@@ -192,6 +208,9 @@ of truth for household coordination. Rules:
 12. Privacy: the board is shared within the household. Nothing from
     it goes to third parties, public posts, or other people's
     assistants without the household's explicit say-so.
+13. Sources: ask before connecting a new account, verify dates against
+    the source, dedupe before adding, record the source on each item,
+    and never invent.
 ```
 
 ---
@@ -210,7 +229,8 @@ Adapt, don't copy: our household, our town, our sections. Preserve
 every behavior and rule exactly: now + about a week dashboard,
 big-deal only; All toggle (not a tab) and Show done on the same
 line; drawers; money never the headline and only in its drawer;
-classes days/times/places only; member filtering; highlight toggle
+classes and work days/times/places only; filter pills and their
+tooltips; Planning, Plan a day, and firmness; highlight toggle
 + ★ strip; presence timestamps; daily hero regeneration with rotating styles; all data
 and actions unchanged. Both themes must stay coherent, gold stays
 reserved for together items, and the board must remain readable and

@@ -8,6 +8,7 @@ This repo is the Family Dashboard Framework: docs plus a working static starter 
 - TILES.md — tile spec; each dashboard section is a *tile* with a data prompt
 - DATA-MODEL.md — item schema and suggested action API
 - DAILY-HERO.md — daily overview image system
+- SOURCES.md — where assistants pull board information from, with cadence and privacy rules
 - CONTRIBUTING.md — how to propose a new tile (prefilled submission flow)
 - PRIVACY-CHECKLIST.md — de-identification rules; non-negotiable
 

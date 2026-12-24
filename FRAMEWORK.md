@@ -94,17 +94,17 @@ let the timestamp tell the truth about the rest.
 ### 8. Ownership is explicit
 
 Every item knows **who** it belongs to (a member, or Together), shown
-as a colored dot + name chip. Member filter pills (Everyone / each
-member / Together) filter the whole board; filtering to a person still
-shows Together items, because joint plans belong to both calendars as
+as a colored dot + name chip. Filter pills (All / Family / each
+individual / Pets) filter the whole board; filtering to a person still
+shows Family (together) items, because joint plans belong to both calendars as
 one shared entry — never a copy in each.
 
 ### 9. Together time is celebrated, not empty
 
 A clear evening for everyone is a feature. Gold is reserved for
 together/family items. Open days get a star-worthy treatment, not a
-void. (Optional module: a "find a day" tool that ranks upcoming days
-for dinner-together/both-free — see BUILD-PROMPTS.md.)
+void. (Optional module: **Plan a day**, which ranks upcoming days
+for dinner-together/both-free — see Optional modules below.)
 
 ### 10. Highlight: either adult can say "this one matters"
 
@@ -153,7 +153,7 @@ and registry rules: [TILES.md](TILES.md); per-tile specs in
 │  caption pill: what today's image reflects      │
 ├─────────────────────────────────────────────────┤
 │ COMMAND BAR (sticky)                            │
-│  hide banner · member pills · All · Show done   │
+│  hide banner · filter pills · All · Show done   │
 │  reset grid · theme · + Add                     │
 ├──────────────────────────────────────┴──────────┤
 │ ★ HIGHLIGHTED strip (only when items are      │
@@ -172,7 +172,7 @@ and registry rules: [TILES.md](TILES.md); per-tile specs in
   bottom-left, caption pill top-left, slide-up control. Collapsing it
   is remembered per viewer; a compact brand appears in the command
   bar when collapsed. The image regenerates daily (DAILY-HERO.md).
-- **Command bar**: sticky, blurred, wraps gracefully. Member pills
+- **Command bar**: sticky, blurred, wraps gracefully. Filter pills
   left; All + Show done + grid reset + theme + Add right.
 - **Mosaic**: CSS grid, `repeat(auto-fill, minmax(250px, 1fr))`,
   dense auto-flow, rendered in tile-registry order. Tiles resize
@@ -184,6 +184,11 @@ and registry rules: [TILES.md](TILES.md); per-tile specs in
   up beside it, content starts at the top and is never vertically
   centered to fill a stretched tile, and a big tile (today/briefing)
   may take a large section. Ragged bottoms beat padded emptiness.
+- **Snap grid**: resizing snaps to fixed detents (the sizes above),
+  with guide lines showing where the tile will land before release.
+- **Status pills**: small, uniform in size, and placed directly under
+  the tile title in every tile. They report state (live, offline,
+  counts, updated-at); they never compete with the title.
 - **Rail**: vertical drawer tabs with open-count badges; active tab
   fills with the accent color. On phones it becomes a floating bottom
   dock with horizontal labels.
@@ -223,11 +228,18 @@ ambient tiles (weather, clock) must stay small.
 | Family Dates | Birthdays (with turning ages), holidays, visits — recurring, rolling forward | Only soon ones surface on the dashboard |
 | Classes / Work | Weekly schedule | **Days, times, places only** — no enrollment, grades, or confidential detail |
 
+Households that track work apart from classes add a **Work drawer**:
+work days and times only, never meeting titles, clients, or projects.
+
 ## Member filtering
 
-- Pills: Everyone, each member, Together.
-- Filtering to a person shows their items **plus** Together items.
-- Filtering to Together shows only joint items.
+- Pills: All, Family, each individual, Pets. Each has a tooltip
+  saying what it will show.
+- Filtering to a person shows their items **plus** Family items.
+- Filtering to Family shows only joint items (`who: "together"`).
+- Filtering to Pets shows pet items.
+- The **All** pill (whose items) is separate from the **All** toggle
+  (how much is shown); their tooltips should make that plain.
 - Radar cards dim for non-selected members instead of disappearing —
   context stays visible.
 - The filter applies everywhere: tiles, week, drawers, All view.
@@ -283,16 +295,26 @@ together.
 
 ## Optional modules
 
-Documented in BUILD-PROMPTS.md, add when the board earns them:
+Add when the board earns them (build prompts in BUILD-PROMPTS.md):
 
 - **Firmness** on every item: fixed / key / tentative — tentative
   never reads as solid.
-- **Find a day**: ranked days for a goal (dinner together, both
-  free) with plain-language reasons.
+- **Plan a day**: ranked days for a goal (dinner together, both
+  free), each with a labeled fit score (100 = best) and
+  plain-language reasons.
 - **Year view**: month heatmaps where together time glows gold.
-- **Requests**: one person (or their AI) files a request, the other
-  confirms, it lands on the board.
+- **Planning** (request-and-confirm): **+ New Plan** files a plan,
+  the other person confirms, and it lands on the board as firm. Until
+  then it shows as tentative.
 - **External board**: a PIN-login page for household members without
   dashboard access — sanitized summary plus their todos/chores, a
   login check-in log, and check-off write-back, fed by a morning
   snapshot. See [EXTERNAL-BOARD.md](EXTERNAL-BOARD.md).
+
+Where an assistant gets the information for all of this:
+[SOURCES.md](SOURCES.md).
+
+The static starter is a smaller subset: it does not include Planning,
+Plan a day, firmness, year view, snap-grid drag resizing, the Pets
+filter, or the Work drawer. It labels the All and Family filters
+"Everyone" and "Together".
