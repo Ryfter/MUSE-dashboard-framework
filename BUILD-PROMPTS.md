@@ -1,0 +1,218 @@
+# Build Prompts
+
+Copy-paste prompts for rebuilding this framework in different homes.
+Replace bracketed placeholders with your household's details — and
+only share the filled-in versions with people/tools you trust (see
+PRIVACY-CHECKLIST.md).
+
+---
+
+## (a) Shared, AI-maintained space build prompt
+
+Use with an assistant that can build hosted spaces/apps with storage
+and declared actions, shared with your household.
+
+```text
+Build a shared Family Command Board space for our household:
+[member names/roles — template labels: Me, Spouse, Child 1, Child 2, Pets], in [town], timezone [IANA timezone].
+Share it with [spouse] at edit access.
+
+Design: a collapsible hero banner (daily overview image, date +
+large serif title overlaid, caption pill, hide/show remembered per
+viewer), a sticky command bar (member filter pills Everyone/each
+member/Together, All toggle and Show done toggle on the same line,
+theme toggle, + Add), and a resizable bento mosaic of tiles:
+Today's Briefing (plain-language headline + home tonight / heads-ups
+/ finances counts), live weather for [town] via Open-Meteo with an
+honest offline state, Right Now clock + Next Up, Heads-Up & Action
+Needed, Tonight House Pulse, Pets with AM/PM med check-off, Family
+Radar (presence Home/Out/Working/Not set with last-updated
+timestamps), This Week Day by Day (rolling 7 days from today,
+expandable), Meals and Children & School quick tiles. Tiles resize
+1x1/2x1/3x1/1x2/2x2 clamped to column count, persisted per viewer.
+Dark forest-green and warm cream themes, Fraunces + Inter, pill
+navigation, spotlight hover, dashed empty states.
+
+Drawers slide out from right-edge tabs (bottom dock + slide-up sheet
+on phones): Finances, Children & School, Meals & Food (this week /
+requests / rotation favourites), Home & Car, Pets, Family Dates
+(recurring birthdays with turning ages + holidays, rolling forward),
+Classes / Work (days, times, places only).
+
+Rules that must hold:
+- Dashboard = current things, now + about a week, big-deal only.
+  Overdue open items stay until handled. Quiet weeks say so.
+- Money is present, never the headline. Balance snapshot only inside
+  the Finances drawer, with as-of date and reporter. Dated money
+  items due this week may surface as items. Finances last in All.
+- All is a toggle, not a tab: on = everything grouped by section in
+  the main area; off = mosaic. Show done is one matching toggle on
+  the same line, governing done visibility everywhere. Widget (if
+  any) stays week-only.
+- Highlight toggle on every item (tiny checkbox + star): checking it
+  flags the item as more important — gold glow on the item and its
+  section, sorts first in its section, and open highlighted items
+  pin to a ★ Highlighted strip at the head of the dashboard
+  regardless of date (hidden when empty; done items leave it).
+- Member filtering: a person sees their items plus Together items;
+  Together shows only joint items. Joint plans are one shared entry.
+- Honest states: no fake sync claims, labeled sample data only until
+  replaced, presence always shows staleness, weather offline says so.
+- Escape all user text on render. Add/edit/delete, check-off, toasts,
+  Escape/backdrop close, reduced-motion support, no phone overflow.
+
+Data: one item type {id, title, detail, category, kind, who, date,
+timeLabel, amount, direction, bucket, source, done, recurring,
+headsUp, highlighted}; presence per member with updatedAt; med log by date; money
+snapshot {balanceCents, asOf, note}; hero record {date, caption,
+style, image}. Persist server-side so everyone sees the same board;
+theme/banner/tile sizes/filter/toggles are per-viewer preferences.
+
+Declare actions so our assistants can maintain it: getBoard, addItem,
+updateItem, deleteItem, setItemStatus, setItemHighlighted, setPresence, setMed,
+updateMoneySnapshot, getHeroPromptSummary, refreshDailyHero,
+setHeroImage. Action descriptions must carry the guardrails (only set
+presence you actually know; classes days/times/places only; money
+never in hero motifs).
+
+Daily hero: regenerate the overview image every morning (~6:30am
+local, silent schedule) from today's items + coming-up-soon. Subject,
+setting, medium, and mood come from what is occurring — rotate styles
+(cinematic photo, retro poster, paper cutout, watercolor, flat-lay,
+diorama, vintage postcard, linocut, etc.), never yesterday's, not
+locked to any landscape or palette. No text in image, no likenesses,
+no money/confidential motifs, calm darker lower-left for the title
+overlay, caption + alt text stored with the image. Fallback to
+yesterday/static art on failure; self-heal on load if stale.
+
+Seed with: [your real starting items — school dates, bills, paydays,
+birthdays, holidays, weekly schedule]. No invented content.
+```
+
+---
+
+## (b) Local / desktop build prompt
+
+Use with a local coding assistant (IDE agent, etc.) to rebuild or
+extend the static starter on your own machine.
+
+```text
+Build a single-page family dashboard in plain HTML/CSS/JS (no build
+step, runs from file://) in this folder: index.html, styles.css,
+app.js.
+
+Layout: collapsible hero banner with date + serif title overlay and
+a caption pill; sticky command bar with member filter pills
+(Everyone/[members]/Together), All toggle + Show done toggle on the
+same line, reset-grid, dark/light theme toggle, + Add button;
+resizable bento mosaic (CSS grid, dense flow, tiles cycle
+1x1/2x1/3x1/1x2/2x2 clamped to live column count, sizes persisted);
+right-edge vertical drawer tabs that become a bottom dock on phones;
+slide-out drawer (bottom sheet on phones); add/edit modal; toasts.
+
+Tiles: Today's Briefing (computed plain-language headline + counts),
+live weather via Open-Meteo for [latitude, longitude] with offline
+fallback, Right Now clock + Next Up (computed from items), Heads-Up
+& Action Needed, Tonight House Pulse, Pets med AM/PM check-off,
+Family Radar presence with updated-at timestamps, This Week Day by
+Day (rolling 7 days computed from today — never hardcode dates),
+Meals and Children & School quick tiles.
+
+Drawers: Finances (computed incoming/bills this week; balance only
+here), Children & School, Meals (week/requests/favourites), Home & Car,
+Pets, Family Dates (recurring, rolling forward), Classes / Work
+(days/times/places only).
+
+State in localStorage: items, presence, med log, tile sizes, theme,
+banner, toggles, filter. Item schema: {id, title, detail, category,
+kind, who, date, timeLabel, amount, direction, bucket, source, done,
+recurring, headsUp, highlighted}. Every item gets a tiny
+checkbox-plus-star highlight toggle: highlighted items glow gold,
+sort first in their section, and pin to a ★ Highlighted strip at
+the head of the dashboard regardless of date. Render user text with textContent only — no
+innerHTML injection. All toggle shows everything grouped by section,
+money last. Show done governs everywhere. Sample seed data must be
+clearly labeled and dated relative to today. CONFIG block at the top
+of app.js for members, town, coordinates, timezone, pets.
+```
+
+---
+
+## (c) Two-assistant maintenance protocol
+
+For households where each person has their own AI assistant and both
+assistants maintain one shared board. Paste this into both
+assistants' standing instructions / shared rules.
+
+```text
+We maintain one shared Family Command Board. It is the single source
+of truth for household coordination. Rules:
+
+1. One board, one entry. Joint plans exist once, owned by
+   "together" — never a copy per person. Before adding, read the
+   board and check for an existing entry; update it instead of
+   duplicating.
+2. Write what you learn. When your person mentions a plan, deadline,
+   bill, school date, meal, or change in plain chat, file it on the
+   board without being asked twice. Major, day-shaping things only —
+   the small stuff stays off so the board gets read.
+3. Who's where is explicit. Presence and location go on entries and
+   radar only when actually known, with timestamps. Never guess
+   presence; stale-and-labeled beats fresh-and-wrong.
+4. Money discipline. Dated bills/paydays as items; balance snapshots
+   only with as-of date + reporter, inside Finances. Never headline
+   money in briefings or summaries.
+5. Classes/work: days, times, places only. Never student details,
+   grades, enrollment, or work-confidential material. Ever.
+6. Request/confirm for the unplanned. When one household member's
+   plan needs the other's agreement ("we need to be there by 5"),
+   file it as a request (heads-up, tentative) and notify the other
+   assistant; on confirmation, mark it firm. Nothing tentative gets
+   treated as solid in briefings.
+7. Firmness (optional module): every item may carry fixed / key /
+   tentative. Key = protected (date night, family dinner — never
+   bumped casually). Tentative is excluded from "both free" answers
+   unless asked to include it.
+8. Answer from the board. "Are we free Friday?" is answered from
+   board data, with the reasoning shown ("clear evening; one
+   tentative item"). If the board doesn't know, say so — don't
+   confabulate a schedule.
+9. Daily hero: the morning job regenerates the overview image from
+   today + coming up. Either assistant may trigger a refresh after a
+   big board change; the image never depicts money or confidential
+   material, and never claims likenesses.
+10. Optional modules when wanted: find-a-day (ranked days for dinner
+    together / both free, with reasons), year view (month heatmaps,
+    together time in gold). Build them on the same data; don't fork
+    the truth.
+11. Highlighting: when your person says something matters more
+    ("highlight that", "make sure she sees this"), set the item's
+    highlight flag; unflag when told or when it is done. Never
+    highlight on your own judgment — the glow is a human signal.
+12. Privacy: the board is shared within the household. Nothing from
+    it goes to third parties, public posts, or other people's
+    assistants without the household's explicit say-so.
+```
+
+---
+
+## (d) Restyle prompt
+
+For changing the look without breaking the framework.
+
+```text
+Restyle our Family Command Board in this visual language: [describe
+or attach reference — e.g. "warm cream background, deep teal pills,
+serif headings, painterly dusk hero banner with date/title overlay,
+dashed empty states"].
+
+Adapt, don't copy: our household, our town, our sections. Preserve
+every behavior and rule exactly: now + about a week dashboard,
+big-deal only; All toggle (not a tab) and Show done on the same
+line; drawers; money never the headline and only in its drawer;
+classes days/times/places only; member filtering; highlight toggle
++ ★ strip; presence timestamps; daily hero regeneration with rotating styles; all data
+and actions unchanged. Both themes must stay coherent, gold stays
+reserved for together items, and the board must remain readable and
+uncluttered at phone width.
+```

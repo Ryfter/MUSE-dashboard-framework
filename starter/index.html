@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>This week, together — Family Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Collapsible hero. In the full version this image is regenerated
+         daily from what is happening; see ../DAILY-HERO.md. -->
+    <div id="heroWrap" class="hero-wrap">
+      <div class="hero-wrap-inner">
+        <header class="hero">
+          <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+          <div class="hero-scrim" aria-hidden="true"></div>
+          <div class="hero-inner">
+            <div class="hero-top-bar">
+              <div class="sync-pill" id="heroCaption" title="What today's overview image reflects">
+                <span class="sync-dot"></span>
+                <span id="heroCaptionText">Today's overview</span>
+              </div>
+              <button id="bannerSlideUpBtn" class="btn btn-ghost-hero btn-sm" type="button">▲ Slide up</button>
+            </div>
+            <div class="hero-bottom">
+              <p class="hero-date" id="heroDate"></p>
+              <h1 class="hero-title">This week, <em>together</em></h1>
+            </div>
+          </div>
+        </header>
+      </div>
+    </div>
+
+    <!-- Sticky command bar: member filter, All + Show done, theme, Add -->
+    <div class="command-bar">
+      <div class="command-bar-inner">
+        <div class="command-left">
+          <button id="bannerToggleBtn" class="banner-pill-btn" type="button" aria-expanded="true">
+            <span id="bannerToggleIcon">▲</span>
+            <span id="bannerToggleText">Hide banner</span>
+          </button>
+          <span class="compact-brand">This week, <em>together</em></span>
+          <div class="member-bar" id="memberBar" role="group" aria-label="Filter dashboard by household member"></div>
+        </div>
+        <div class="command-right">
+          <!-- All is a toggle, not a tab. Show done sits on the same line. -->
+          <label class="toggle-pill" title="Turn everything on, grouped by section">
+            <input type="checkbox" id="allToggle" />
+            <span>All</span>
+          </label>
+          <label class="toggle-pill" title="Show completed items everywhere">
+            <input type="checkbox" id="showDoneToggle" />
+            <span>Show done</span>
+          </label>
+          <button id="resetMosaicBtn" class="btn btn-soft btn-sm" type="button" title="Reset tile sizes to the default mosaic">⊞ Reset grid</button>
+          <button id="themeToggle" class="btn btn-soft btn-sm" type="button" aria-label="Toggle light and dark theme">
+            <span class="theme-icon" aria-hidden="true">☀</span>
+            <span id="themeLabel">Light</span>
+          </button>
+          <button id="openAddModal" class="btn btn-primary btn-sm" type="button">+ Add</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="canvas">
+      <!-- ★ Highlighted: open highlighted items pin here, at the head
+           of the dashboard, regardless of date. Hidden when empty. -->
+      <section id="highlightStrip" class="highlight-strip" hidden>
+        <div class="highlight-strip-head">
+          <span class="tile-label">★ HIGHLIGHTED</span>
+          <span class="count-pill" id="highlightCount">0</span>
+          <span class="tile-subtle">Flagged as more important — pinned here until done or unflagged</span>
+        </div>
+        <div id="highlightList" class="highlight-list"></div>
+      </section>
+
+      <!-- Bento mosaic (default view: now + about a week, big-deal only) -->
+      <div class="mosaic-grid" id="mosaicGrid">
+        <article class="tile tile-briefing spotlight-card" data-tile-id="briefing" data-size="2x1">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label">TODAY'S BRIEFING</span>
+              <span class="pill-subtle">Plain language, updated from the board</span>
+            </div>
+            <button class="tile-resize-btn" data-resize-tile="briefing" type="button" title="Resize tile">⤢</button>
+          </div>
+          <div class="tile-content">
+            <h2 class="briefing-headline" id="briefingHeadline"></h2>
+            <p class="briefing-copy" id="briefingCopy"></p>
+          </div>
+          <div class="briefing-strip">
+            <div class="mini-stat">
+              <span class="mini-num" id="homeTonightMetric">–</span>
+              <span class="mini-lbl">Home tonight</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-num" id="openHeadsUpCount">0</span>
+              <span class="mini-lbl">Heads-ups</span>
+            </div>
+            <button class="mini-stat mini-stat-btn" data-open-drawer="finances" type="button">
+              <span class="mini-num" id="financesMetric">0</span>
+              <span class="mini-lbl">Finances →</span>
+            </button>
+          </div>
+        </article>
+
+        <article class="tile tile-weather spotlight-card is-clickable" id="weatherTile" data-tile-id="weather" data-size="1x1" tabindex="0" role="button" aria-label="Toggle weather details">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label" id="weatherLabel">WEATHER</span>
+              <span class="live-badge" id="weatherBadge"><span class="live-dot"></span>Live</span>
+            </div>
+            <button class="tile-resize-btn" data-resize-tile="weather" type="button" title="Resize tile">⤢</button>
+          </div>
+          <div class="weather-main">
+            <span class="weather-icon" id="weatherIcon" aria-hidden="true">⛅</span>
+            <div>
+              <div class="weather-temp" id="weatherTemp">–°</div>
+              <div class="weather-cond" id="weatherCond">Loading…</div>
+            </div>
+          </div>
+          <div class="tile-foot" id="weatherRange">Tap for details</div>
+        </article>
+
+        <article class="tile tile-clock-next spotlight-card" data-tile-id="clock" data-size="1x2">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label">RIGHT NOW</span>
+              <span class="tile-subtle" id="clockDayShort"></span>
+            </div>
+            <button class="tile-resize-btn" data-resize-tile="clock" type="button" title="Resize tile">⤢</button>
+          </div>
+          <div class="clock-block">
+            <div class="clock-time" id="liveClock"></div>
+            <div class="day-progress" title="Progress through the day">
+              <div class="day-progress-fill" id="dayProgressFill"></div>
+            </div>
+            <div class="tile-foot" id="liveDateLine"></div>
+          </div>
+          <div class="tile-divider"></div>
+          <div class="nextup-block">
+            <div class="tile-kicker">
+              <span class="tile-label">NEXT UP</span>
+              <span class="countdown-pill" id="nextUpCountdown"></span>
+            </div>
+            <div class="nextup-title" id="nextUpTitle"></div>
+            <div class="tile-foot" id="nextUpDetail"></div>
+          </div>
+        </article>
+
+        <article class="tile tile-headsup spotlight-card" data-tile-id="headsup" data-size="2x2">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label">HEADS-UP &amp; ACTION NEEDED</span>
+              <span class="count-pill" id="headsUpSectionBadge">0</span>
+            </div>
+            <div class="tile-head-actions">
+              <button class="inline-link" id="addHeadsUpBtn" type="button">+ Add</button>
+              <button class="tile-resize-btn" data-resize-tile="headsup" type="button" title="Resize tile">⤢</button>
+            </div>
+          </div>
+          <div id="headsUpList" class="tile-scroll-list"></div>
+        </article>
+
+        <article class="tile tile-tonight spotlight-card" data-tile-id="tonight" data-size="1x2">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label">TONIGHT · HOUSE PULSE</span>
+              <span class="pill-accent" id="housePulseBadge"></span>
+            </div>
+            <button class="tile-resize-btn" data-resize-tile="tonight" type="button" title="Resize tile">⤢</button>
+          </div>
+          <div class="pulse-stack" id="pulseStack"></div>
+        </article>
+
+        <article class="tile tile-pets spotlight-card" data-tile-id="pets" data-size="1x1">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label" id="petsTileLabel">PETS</span>
+              <button class="inline-link" data-open-drawer="pets" type="button">All →</button>
+            </div>
+            <button class="tile-resize-btn" data-resize-tile="pets" type="button" title="Resize tile">⤢</button>
+          </div>
+          <div class="med-pills" id="medPills"></div>
+          <div class="tile-foot" id="petsTileFoot"></div>
+        </article>
+
+        <article class="tile tile-radar spotlight-card" data-tile-id="radar" data-size="2x2">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label">FAMILY RADAR</span>
+              <span class="tile-subtle">Tap status to update · timestamps show staleness</span>
+            </div>
+            <button class="tile-resize-btn" data-resize-tile="radar" type="button" title="Resize tile">⤢</button>
+          </div>
+          <div id="radarGrid" class="radar-subgrid"></div>
+        </article>
+
+        <article class="tile tile-week spotlight-card" data-tile-id="week" data-size="2x2">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label">THIS WEEK · DAY BY DAY</span>
+              <span class="tile-subtle" id="weekRangeLabel"></span>
+            </div>
+            <button class="tile-resize-btn" data-resize-tile="week" type="button" title="Resize tile">⤢</button>
+          </div>
+          <div id="weekList" class="week-sublist"></div>
+        </article>
+
+        <article class="tile tile-meals spotlight-card" data-tile-id="meals" data-size="1x1">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label">MEALS &amp; REQUESTS</span>
+              <button class="inline-link" data-open-drawer="meals" type="button">Open →</button>
+            </div>
+            <button class="tile-resize-btn" data-resize-tile="meals" type="button" title="Resize tile">⤢</button>
+          </div>
+          <div class="quick-stack" id="mealsQuick"></div>
+        </article>
+
+        <article class="tile tile-school spotlight-card" data-tile-id="school" data-size="1x1">
+          <div class="tile-head">
+            <div class="tile-kicker">
+              <span class="tile-label">CHILDREN &amp; SCHOOL</span>
+              <button class="inline-link" data-open-drawer="children" type="button">Open →</button>
+            </div>
+            <button class="tile-resize-btn" data-resize-tile="school" type="button" title="Resize tile">⤢</button>
+          </div>
+          <div class="quick-stack" id="schoolQuick"></div>
+        </article>
+      </div>
+
+      <!-- All view: everything, grouped by section, money last -->
+      <section id="allView" class="all-view" hidden>
+        <h2 class="all-title">Everything</h2>
+        <p class="all-subtitle">Every item on the board, grouped by section. Flip All off to return to now + this week.</p>
+        <div id="allGroups"></div>
+      </section>
+
+      <footer class="board-footer">
+        <span>Kept current by your household — and, if you like, your AIs.</span>
+        <span class="footer-note">Tip: click ⤢ on any tile to grow it wider or taller across the grid</span>
+      </footer>
+    </main>
+
+    <!-- Right-edge drawer tabs (desktop) / bottom dock (phones) -->
+    <nav class="rail" id="rail" aria-label="Category drawers"></nav>
+
+    <div id="drawerBackdrop" class="backdrop" hidden></div>
+    <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Category drawer">
+      <div class="drawer-handle" aria-hidden="true"></div>
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div class="drawer-title-row">
+            <span id="drawerDot" class="dot"></span>
+            <h2 id="drawerTitle" class="drawer-title">Drawer</h2>
+            <span id="drawerCount" class="drawer-open-count"></span>
+          </div>
+          <p id="drawerSubtitle" class="drawer-subtitle"></p>
+        </div>
+        <div class="drawer-header-actions">
+          <button id="drawerAddBtn" class="btn btn-primary btn-sm" type="button">+ Add</button>
+          <button id="drawerCloseBtn" class="icon-btn" type="button" aria-label="Close drawer">✕</button>
+        </div>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </aside>
+
+    <!-- Add / edit modal -->
+    <div id="modalBackdrop" class="backdrop" hidden></div>
+    <div id="addModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Add to the board</h2>
+        <button id="closeAddModal" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <form id="addForm" class="modal-form">
+        <input type="hidden" name="id" />
+        <label class="field">
+          <span>Title</span>
+          <input name="title" type="text" required placeholder="e.g. Library books due, or Vet checkup" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Where it lives</span>
+            <select name="category" id="formCategory">
+              <option value="children">Children &amp; School</option>
+              <option value="meals">Meals &amp; Food</option>
+              <option value="home">Home &amp; Car</option>
+              <option value="pets">Pets</option>
+              <option value="dates">Family Dates</option>
+              <option value="classes">Classes / Work</option>
+              <option value="finances">Finances</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Who</span>
+            <select name="who" id="formWho"></select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Date</span>
+            <input name="date" type="date" />
+          </label>
+          <label class="field">
+            <span>Time / note</span>
+            <input name="timeLabel" type="text" placeholder="e.g. 7:00 PM or All day" />
+          </label>
+        </div>
+        <div class="field-row" id="financeAmountRow" hidden>
+          <label class="field">
+            <span>Amount ($)</span>
+            <input name="amount" type="text" inputmode="decimal" placeholder="e.g. -45.00 or +300.00" />
+          </label>
+          <label class="field">
+            <span>Repeats</span>
+            <select name="recurring">
+              <option value="">Doesn't repeat</option>
+              <option value="Every week">Every week</option>
+              <option value="Every 2 weeks">Every 2 weeks</option>
+              <option value="Every month">Every month</option>
+              <option value="Every year">Every year</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-row">
+          <label class="field">
+            <span>Source</span>
+            <select name="source">
+              <option value="Manual">Added on board</option>
+              <option value="Calendar">Calendar</option>
+              <option value="Email">Email</option>
+              <option value="Phone">Phone / text</option>
+              <option value="Assistant">Assistant</option>
+            </select>
+          </label>
+          <label class="field" id="mealBucketField" hidden>
+            <span>Meals bucket</span>
+            <select name="bucket">
+              <option value="week">This week's meals</option>
+              <option value="requests">Requests</option>
+              <option value="favorites">Rotation favourites</option>
+            </select>
+          </label>
+        </div>
+        <label class="field checkbox-field">
+          <input name="headsUp" type="checkbox" />
+          <span>Heads-up — needs action soon</span>
+        </label>
+        <label class="field checkbox-field">
+          <input name="highlighted" type="checkbox" />
+          <span>★ Highlight — more important; glow and pin to the head of the dashboard</span>
+        </label>
+        <label class="field">
+          <span>Detail</span>
+          <textarea name="detail" rows="3" placeholder="Anything the rest of the house should know"></textarea>
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancelAddModal" class="btn btn-soft">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
