@@ -57,42 +57,154 @@ kid logs in, checks them off, parents see it on the dashboard.
 
 ## Write-back: check-offs and "Request update"
 
-The external page is a snapshot, so two things need a server layer
-behind it:
+The external page is driven by a **snapshot** (sanitized HTML or JSON
+the Worker renders). Two things still need durable storage behind it:
 
 - **Chore check-offs.** Tapping a chore done writes who/what/when to
-  the server store. The assistant polls the store and syncs
+  KV. The assistant polls KV (or a small read API) and syncs
   check-offs back to the main board, so the dashboard and the
   external page agree.
-- **"Request update" button.** Writes a flag to the store; the
-  assistant sees it on its next poll, regenerates the snapshot, and
-  redeploys. The page always shows its last-updated time honestly —
-  a stale snapshot that admits it beats one that pretends.
+- **"Request update" button.** Writes a flag to KV; the assistant sees
+  it on its next poll, regenerates the snapshot, and **publishes** the
+  new snapshot to KV (no redeploy). The page always shows its
+  last-updated time honestly — a stale snapshot that admits it beats
+  one that pretends.
 
-## Hosting pattern (Cloudflare Pages example)
+## Hosting pattern (recommended): Cloudflare Worker + KV
 
-Any static host with a small serverless layer works. One proven
-shape, using Cloudflare Pages:
+One small **Worker** serves the PIN-gated page and APIs. **KV** holds:
 
-- A **private repo** holds the snapshot source. The assistant
-  generates the external page from live board data, commits, and
-  triggers a rebuild — a merge to main, or a POST to a private
-  deploy-hook URL. The host pulls the repo, runs the build script,
-  and serves the output folder over HTTPS.
-- **The assistant is the timer.** It regenerates the snapshot each
-  morning (same run as the daily hero works well) and whenever todos
-  change, then POSTs the deploy hook. Do not rely on CI scheduler
-  timers for the morning rebuild — they can start hours late while
-  still reporting success, and time passing changes nothing until a
-  rebuild happens.
-- **Serverless functions + KV** (Pages Functions + a KV namespace, or
-  the equivalent elsewhere) handle PIN verification, the login log,
-  chore check-offs, and the request-update flag.
-- **Secrets stay secret.** The deploy-hook URL and the PINs live in a
-  vault or the host's secret store — never in the repo, never in
-  chat. The snapshot repo is private; the served page is public to
-  anyone with the URL, which is exactly why the PIN gate and the
-  sanitized summary exist.
+1. **The morning snapshot** — sanitized summary + per-person todos as
+   JSON (and/or pre-rendered HTML fragments). The household assistant
+   updates this with an authenticated `POST` when the main board
+   changes or each morning. No private snapshot repo, no CI rebuild,
+   no deploy hook that can go stale while the site still looks "fine."
+2. **Mutable state** — login log entries, chore check-offs, and
+   request-update flags (often a second KV key prefix or namespace;
+   one namespace with clear key names is enough to start).
+
+Flow:
+
+```text
+Main board assistant  --POST /api/publish (token)-->  KV snapshot
+Kid's phone           --PIN login-->  Worker  --reads-->  KV
+Kid checks chore      --POST check-off-->  Worker  --writes-->  KV
+Assistant poll        --reads check-offs / flags-->  syncs main board
+```
+
+**Why this shape:** HTTPS on a stable URL, serverless cost near zero on
+the free tier, secrets live in Wrangler — not in git. The Worker can
+stay deployed for months; only the KV snapshot changes day to day.
+
+### Worker minimum contract
+
+Your agent can implement details, but these pieces should exist so any
+assistant can maintain the board without guessing.
+
+**`wrangler.toml` (conceptual)**
+
+- Worker entry (`src/index.ts` or `src/index.js`).
+- **KV binding** for snapshot + state (one namespace is fine), e.g.
+  `BOARD_KV`.
+- Optional **vars** for non-secret config (session cookie name, max PIN
+  attempts, lockout seconds, public `noindex` behavior).
+
+**Secrets / env (never committed — `wrangler secret put`)**
+
+| Secret | Purpose |
+|---|---|
+| `PUBLISH_TOKEN` | Bearer token for the household assistant's snapshot publish |
+| `SESSION_SECRET` | Signs session cookies |
+| Per-person PIN | Store **hashes** only (e.g. `PIN_HASH_CHILD_1`, …); agent generates bcrypt/argon2 at setup |
+
+Humans choose PINs once; the agent hashes them and never logs the raw
+digits.
+
+**HTTP surface (minimum)**
+
+| Method / path | Who | Behavior |
+|---|---|---|
+| `GET /` | Browser (after session) | Single-page external board for the logged-in viewer |
+| `POST /api/login` | Browser | Body: PIN → verify hash, rate-limit by IP (+ optional key), append login log to KV, set HttpOnly session cookie |
+| `POST /api/logout` | Browser | Clear session ("switch user") |
+| `POST /api/checkoff` | Browser (session) | Record todo id + who + timestamp in KV |
+| `POST /api/request-update` | Browser (session) | Set request-update flag + timestamp in KV |
+| `POST /api/publish` | Assistant | `Authorization: Bearer <PUBLISH_TOKEN>` — replace snapshot JSON/HTML + `lastUpdated` in KV |
+
+Optional read helpers for the assistant (`GET /api/checkoffs`, `GET
+/api/login-log`, `GET /api/flags`) keep maintenance simple; the Worker
+can expose them with the same publish token or a separate read token.
+
+**Response rules**
+
+- Invalid PIN → generic error, no hint which digit failed.
+- After N failures → 429 + retry-after (enforce in KV or memory).
+- Snapshot render: **never** finances, presence, work/class detail, or
+  people outside the household; include `noindex` in HTML.
+- Every view shows **last updated** from the snapshot metadata.
+
+For a full paste-ready build prompt (scaffold, deploy, verify), use
+section **(e)** in [BUILD-PROMPTS.md](BUILD-PROMPTS.md#e-external-board-cloudflare-worker--kv).
+
+## Setting up Cloudflare with your AI agent
+
+You do not need to learn the Cloudflare dashboard first. Hand your
+coding agent the repo plus the build prompt in BUILD-PROMPTS.md **(e)**,
+or point it at Cloudflare's official one-shot setup instructions:
+
+**https://developers.cloudflare.com/agent-setup/prompt.md**
+
+That prompt installs **Cloudflare Skills**, the **Cloudflare MCP
+server**, and (optionally) the **`cf` CLI** for Claude Code, Cursor,
+Codex, Antigravity CLI, and other agents. Re-fetch that URL anytime to
+confirm you have the current instructions.
+
+**You (human) — small, unavoidable steps**
+
+1. Create a free [Cloudflare account](https://dash.cloudflare.com/sign-up)
+   if you do not have one.
+2. When the agent enables MCP or Wrangler, **authorize in the browser**
+   (OAuth) so it can create KV and deploy Workers in your account.
+3. **Choose 4-digit PINs** for each external viewer (Child 1, Child 2,
+   optional parent). Tell them to the agent once in a private chat;
+   they should end up only as hashes in Wrangler secrets.
+
+**Your agent — the rest**
+
+1. Confirm Cloudflare Skills/MCP or Wrangler is available; if not,
+   fetch and run through `agent-setup/prompt.md`.
+2. Scaffold the Worker project (`wrangler.toml`, `src/`), create the
+   KV namespace, wire bindings.
+3. Implement the endpoints above (PIN gate, read view, check-off,
+   request-update, login log, publish).
+4. Run `wrangler secret put` for `PUBLISH_TOKEN`, `SESSION_SECRET`, and
+   PIN hashes — **never** commit secrets or raw PINs to git.
+5. `wrangler deploy`, open the Workers URL (or attach a custom domain
+   later), run verification (each PIN → correct view; check-off
+   persists; login log writes; bad PINs rate-limit).
+6. Document for the household assistant: Worker URL, publish endpoint,
+   token name, and how to poll check-offs / flags.
+
+If the agent stalls, the usual fix is completing OAuth for Cloudflare
+MCP or running `npx wrangler login` once.
+
+## Alternative hosting (brief)
+
+**Cloudflare Pages + private snapshot repo** — older pattern: a private
+git repo holds generated static HTML; CI rebuilds on push or deploy
+hook; Pages Functions + KV for PIN and write-back. Works, but rebuild
+timers can lag while the site looks current, and you maintain an extra
+repo. Prefer **Worker + KV** unless you already run Pages this way.
+
+**Home-wifi local server.** Serve the page from a computer on the
+home network. Write-back is easy and nothing leaves the house, but
+it only works at home.
+
+**Public unlisted link, no server layer.** Simplest to publish;
+check-offs cannot write back and there is no login log.
+
+**Daily snapshot image** sent to a family chat. Zero exposure, not
+live, no interaction.
 
 ## What the external summary includes — and never includes
 
@@ -102,36 +214,30 @@ class detail, anything about people outside the household. Add
 `noindex` so search engines leave it alone. When in doubt, leave it
 off the external page; the main dashboard is where detail lives.
 
-## Alternatives
-
-- **Home-wifi local server.** Serve the page from a computer on the
-  home network. Write-back is easy and nothing leaves the house, but
-  it only works at home.
-- **Public unlisted link, no server layer.** Simplest to publish;
-  check-offs cannot write back and there is no login log.
-- **Daily snapshot image** sent to a family chat. Zero exposure, not
-  live, no interaction.
-
 ## Setup checklist
 
 1. Add the todos tile to the main board; agree the assignee list.
-2. Create the private snapshot repo and the static-host project;
-   connect them; create the KV store and functions for PIN auth,
-   login log, check-offs, request-update.
-3. Choose PINs; store them and the deploy-hook URL in a vault.
-4. Assistant generates the first snapshot, deploys, and verifies:
-   each PIN loads the right view, a check-off lands in the store, the
-   login log records the visit, last-updated time is shown.
-5. Bookmark the page on each device. Watch the first few mornings
+2. **Worker + KV:** give your agent [BUILD-PROMPTS.md (e)](BUILD-PROMPTS.md#e-external-board-cloudflare-worker--kv)
+   (or EXTERNAL-BOARD + Cloudflare agent-setup prompt). Deploy one Worker
+   with KV bound; confirm secrets are in Wrangler only.
+3. Choose PINs; agent stores hashes via `wrangler secret put`. Generate
+   a long random `PUBLISH_TOKEN` for the household assistant; store in
+   the assistant's secret store, not the repo.
+4. Assistant publishes the first snapshot via `POST /api/publish`,
+   then verifies: each PIN loads the right view, a check-off lands in
+   KV, the login log records the visit, last-updated time is shown,
+   invalid PINs hit rate limits.
+5. Bookmark the Worker URL on each device. Watch the first few mornings
    before adding streaks or nudges.
 
 ## Assistant maintenance prompt
 
-> Each morning, and whenever todos change: read the board, regenerate
-> the external snapshot (sanitized summary + per-person todos; never
-> finances, presence, or work/class detail), deploy it, and confirm
-> the new last-updated time is live. Poll the server store for login
-> log entries, chore check-offs, and request-update flags; sync
-> check-offs and check-ins back to the main board; regenerate on a
-> request-update flag. Report a missed morning check-in only if the
-> household asked for that nudge.
+> Each morning, and whenever todos change: read the board, build the
+> sanitized external snapshot (summary + per-person todos; never
+> finances, presence, or work/class detail), and publish it to the
+> Cloudflare Worker with `POST /api/publish` and the publish token.
+> Confirm the live last-updated time. Poll KV (or the Worker's read
+> APIs) for login log entries, chore check-offs, and request-update
+> flags; sync check-offs and check-ins back to the main board;
+> republish immediately when a request-update flag is set. Report a
+> missed morning check-in only if the household asked for that nudge.
