@@ -314,7 +314,6 @@ Add when the board earns them (build prompts in BUILD-PROMPTS.md):
 Where an assistant gets the information for all of this:
 [SOURCES.md](SOURCES.md).
 
-The static starter is a smaller subset: it does not include Planning,
-Plan a day, firmness, year view, snap-grid drag resizing, the Pets
-filter, or the Work drawer. It labels the All and Family filters
-"Everyone" and "Together".
+The static starter includes firmness, Plan a day, year view, and
+Planning (on one device, with no sign-in). It does not include the
+external board.

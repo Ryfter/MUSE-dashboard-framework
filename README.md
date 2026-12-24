@@ -88,8 +88,8 @@ anything is sent.
    labeled sample items dated relative to today. Rename the labels to
    your household, or keep them generic; either way works.
 3. Click around: filter by member, flip the **All** toggle, open
-   drawers from the right-edge tabs, resize tiles with ⤢, check things
-   off, add an item, and try the tiny checkbox-plus-star **highlight**
+   drawers from the right-edge tabs, drag tiles to move or resize
+   them, check things off, add an item, and try the tiny checkbox-plus-star **highlight**
    toggle on any item — highlighted items glow gold, sort first in
    their section, and pin to a ★ Highlighted strip at the head of the
    dashboard. Everything persists in your browser's
@@ -114,14 +114,14 @@ anything is sent.
 | `PRIVACY-CHECKLIST.md` | What to keep off a shared board; de-identification checklist |
 | `LICENSE` | MIT-style license, no names attached |
 
-## Current design beyond the starter
+## What the starter covers
 
-The design includes features the static starter does not yet have:
-filter pills All / Family / individuals / Pets with tooltips,
-**Planning** (request-and-confirm, with a **+ New Plan** button),
-**Plan a day** (ranked days with a labeled fit score, 100 = best),
-firmness, year view, a snap grid with resize detents and guide lines,
-and a Work drawer. See [FRAMEWORK.md](FRAMEWORK.md#optional-modules).
+The static starter has the filter pills (All / Family / individuals /
+Pets), **Planning** (request-and-confirm, with a **+ New Plan**
+button), **Plan a day** (ranked days with a labeled fit score, 100 =
+best), firmness, year view, a snap-grid mosaic, Todos & Chores, and a
+Work drawer. The [external board](EXTERNAL-BOARD.md) needs a server
+and is not part of it. See [FRAMEWORK.md](FRAMEWORK.md#optional-modules).
 
 ## Two adoption paths
 
