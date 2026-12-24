@@ -292,3 +292,7 @@ Documented in BUILD-PROMPTS.md, add when the board earns them:
 - **Year view**: month heatmaps where together time glows gold.
 - **Requests**: one person (or their AI) files a request, the other
   confirms, it lands on the board.
+- **External board**: a PIN-login page for household members without
+  dashboard access — sanitized summary plus their todos/chores, a
+  login check-in log, and check-off write-back, fed by a morning
+  snapshot. See [EXTERNAL-BOARD.md](EXTERNAL-BOARD.md).

@@ -150,6 +150,7 @@ Rules of the registry:
 | Family Radar | [tiles/family-radar.md](tiles/family-radar.md) | tile | 2×2 |
 | This Week · Day by Day | [tiles/week.md](tiles/week.md) | tile | 2×2 |
 | Meals & Requests | [tiles/meals.md](tiles/meals.md) | tile | 1×1 |
+| Todos & Chores | [tiles/todos.md](tiles/todos.md) | tile | 1×1 |
 | Children & School | [tiles/school.md](tiles/school.md) | tile | 1×1 |
 | Drawers (all seven) | [tiles/drawers.md](tiles/drawers.md) | drawer | — |
 

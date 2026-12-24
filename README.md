@@ -107,6 +107,7 @@ anything is sent.
 | `starter/` | Working sanitized starter (`index.html`, `styles.css`, `app.js`) |
 | `DATA-MODEL.md` | Item schema and the suggested backend/action API |
 | `DAILY-HERO.md` | The daily overview-image system: rotation, prompt template, guardrails |
+| `EXTERNAL-BOARD.md` | Optional workflow: a PIN-login external page (kids' chores, check-in log) fed by a morning snapshot |
 | `BUILD-PROMPTS.md` | Copy-paste prompts to rebuild this as a shared AI-maintained space, a local app, or a restyle |
 | `PRIVACY-CHECKLIST.md` | What to keep off a shared board; de-identification checklist |
 | `LICENSE` | MIT-style license, no names attached |
