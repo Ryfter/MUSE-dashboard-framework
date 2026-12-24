@@ -45,15 +45,15 @@ const DRAWERS = [
 const DRAWER_META = {};
 DRAWERS.forEach((d) => { DRAWER_META[d.key] = d; });
 
-/* ---------- Plugin registry (see ../PLUGINS.md) ----------
-   Every tile is a plugin. This array is the registry: order here is
+/* ---------- Tile registry (see ../TILES.md) ----------
+   Every section is a tile. This array is the registry: order here is
    mosaic order, `enabled: false` drops a tile, `span` is its default
    size hint. Each entry dispatches to its render function; the spec
-   for each id lives in ../plugins/<id>.md (tonight = house-pulse,
+   for each id lives in ../tiles/<id>.md (tonight = house-pulse,
    clock = clock-next-up, headsup = heads-up, radar = family-radar).
-   To add a plugin: add its tile markup in index.html with
+   To add a tile: add its tile markup in index.html with
    data-tile-id="<id>", write a render function, register it here. */
-const PLUGINS = [
+const TILES = [
   { id: "highlighted", kind: "strip", span: "full", enabled: true, render: renderHighlighted },
   { id: "briefing",    kind: "tile",  span: "2x1",  enabled: true, render: renderBriefing },
   { id: "weather",     kind: "tile",  span: "1x1",  enabled: true, render: renderWeather },
@@ -66,25 +66,25 @@ const PLUGINS = [
   { id: "meals",       kind: "tile",  span: "1x1",  enabled: true, render: renderMealsTile },
   { id: "school",      kind: "tile",  span: "1x1",  enabled: true, render: renderSchoolTile },
 ];
-const PLUGIN_BY_ID = {};
-PLUGINS.forEach((pl) => { PLUGIN_BY_ID[pl.id] = pl; });
+const TILE_BY_ID = {};
+TILES.forEach((pl) => { TILE_BY_ID[pl.id] = pl; });
 const DEFAULT_TILE_SIZES = {};
-PLUGINS.filter((pl) => pl.kind === "tile").forEach((pl) => { DEFAULT_TILE_SIZES[pl.id] = pl.span; });
+TILES.filter((pl) => pl.kind === "tile").forEach((pl) => { DEFAULT_TILE_SIZES[pl.id] = pl.span; });
 
 /* Apply registry order + enablement to the mosaic DOM. Tiles not in
    the registry keep their markup order after registered ones. */
-function applyPluginRegistry() {
+function applyTileRegistry() {
   const grid = document.getElementById("mosaicGrid");
   if (!grid) return;
-  PLUGINS.filter((pl) => pl.kind === "tile").forEach((pl) => {
+  TILES.filter((pl) => pl.kind === "tile").forEach((pl) => {
     const tile = grid.querySelector('.tile[data-tile-id="' + pl.id + '"]');
     if (!tile) return;
     tile.hidden = !pl.enabled;
     grid.appendChild(tile); // re-append in registry order
   });
   const strip = document.getElementById("highlightStrip");
-  const stripPlugin = PLUGIN_BY_ID.highlighted;
-  if (strip && stripPlugin && !stripPlugin.enabled) strip.hidden = true;
+  const stripTile = TILE_BY_ID.highlighted;
+  if (strip && stripTile && !stripTile.enabled) strip.hidden = true;
 }
 const SIZE_CYCLE = ["1x1", "2x1", "3x1", "1x2", "2x2"];
 
@@ -516,7 +516,7 @@ function renderHighlighted() {
   const list = document.getElementById("highlightList");
   clear(list);
   const items = highlightedItems();
-  strip.hidden = !items.length || !(PLUGIN_BY_ID.highlighted || {}).enabled;
+  strip.hidden = !items.length || !(TILE_BY_ID.highlighted || {}).enabled;
   document.getElementById("highlightCount").textContent = items.length;
   items.forEach((i) => list.appendChild(itemRow(i)));
 }
@@ -973,8 +973,8 @@ function renderAll() {
   document.getElementById("showDoneToggle").checked = state.showDone;
   document.getElementById("mosaicGrid").hidden = state.all;
   document.getElementById("allView").hidden = !state.all;
-  applyPluginRegistry();
-  PLUGINS.filter((pl) => pl.enabled).forEach((pl) => pl.render());
+  applyTileRegistry();
+  TILES.filter((pl) => pl.enabled).forEach((pl) => pl.render());
   if (state.all) renderAllView();
   renderRail();
   renderDrawer();

@@ -128,21 +128,21 @@ suggests — the things either adult wants the other to actually see.
 
 Use it sparingly. If everything glows, nothing does.
 
-### 11. Every tile is a plugin
+### 11. The board is a registry of tiles
 
-The board is a registry of tile plugins, not one fixed page. Each
-tile section — briefing, weather, house pulse, pets, week, the
-highlighted strip, the drawers — is a plugin with a declared spec:
+The board is a registry of tiles, not one fixed page. Each
+section — briefing, weather, house pulse, pets, week, the
+highlighted strip, the drawers — is a tile with a declared spec:
 id, title, size hint, data needs, render contract, empty state,
 highlight and member-filter behavior, privacy notes, and **the
 prompt an assistant uses to pull in and refresh its information**.
-That prompt is what makes a plugin more than a picture: it is the
+That prompt is what makes a tile more than a picture: it is the
 standing instruction that keeps the tile true.
 
-Households enable, disable, and reorder plugins in config; anyone
+Households enable, disable, and reorder tiles in config; anyone
 can recommend a new one by proposing a spec. Full spec, manifest,
-and registry rules: [PLUGINS.md](PLUGINS.md); per-tile specs in
-[plugins/](plugins/); how to propose: [CONTRIBUTING.md](CONTRIBUTING.md).
+and registry rules: [TILES.md](TILES.md); per-tile specs in
+[tiles/](tiles/); how to propose: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Layout anatomy
 
@@ -175,7 +175,7 @@ and registry rules: [PLUGINS.md](PLUGINS.md); per-tile specs in
 - **Command bar**: sticky, blurred, wraps gracefully. Member pills
   left; All + Show done + grid reset + theme + Add right.
 - **Mosaic**: CSS grid, `repeat(auto-fill, minmax(250px, 1fr))`,
-  dense auto-flow, rendered in plugin-registry order. Tiles resize
+  dense auto-flow, rendered in tile-registry order. Tiles resize
   through 1×1 → 2×1 → 3×1 → 1×2 → 2×2, clamped to the live column
   count, persisted per viewer. Spotlight hover glow follows the
   cursor. **Tile bottoms do NOT have to be even** — preferable, never
@@ -204,8 +204,8 @@ and registry rules: [PLUGINS.md](PLUGINS.md); per-tile specs in
 | Meals quick tile | Tonight / tomorrow / latest request | Meals items | 1×1 |
 | Children & School quick tile | Next school items | Children items | 1×1 |
 
-Each tile above is a plugin with a spec in [plugins/](plugins/)
-(see [PLUGINS.md](PLUGINS.md)). Tiles are a menu, not a mandate: if
+Each tile above is a tile with a spec in [tiles/](tiles/)
+(see [TILES.md](TILES.md)). Tiles are a menu, not a mandate: if
 a tile has no real data in your household, disable it in the
 registry rather than feeding it fiction. Density is the
 enemy of principle 1 — the briefing tile earns the mosaic its keep;
