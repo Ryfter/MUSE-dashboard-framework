@@ -51,10 +51,10 @@ The flow:
      already filled, nothing left blank for them:
 
      ```
-     https://github.com/Ryfter/MUSE-dashboard-framework/issues/new?template=tile-proposal.md&title=<url-encoded title>&body=<url-encoded full draft>
+     https://github.com/Ryfter/MUSE-Dashboard-framework/issues/new?template=tile-proposal.md&title=<url-encoded title>&body=<url-encoded full draft>
      ```
 
-     (`Ryfter/MUSE-dashboard-framework` is the canonical
+     (`Ryfter/MUSE-Dashboard-framework` is the canonical
      framework repo; if you forked the framework, swap in your fork's
      owner/name.) URL-encode the title and body properly — spaces,
      newlines, `#`, `&`, and emoji included — and put the *complete*
@@ -113,7 +113,7 @@ The person reads that, says "looks good," and the assistant either
 creates the issue directly or hands over one link, schematically:
 
 ```
-https://github.com/Ryfter/MUSE-dashboard-framework/issues/new
+https://github.com/Ryfter/MUSE-Dashboard-framework/issues/new
   ?template=tile-proposal.md
   &title=Tile%3A%20Trash%20%26%20Recycling%20Day
   &body=%23%23%20Tile%20name%0A%0ATrash%20%26%20Recycling%20Day%0A%0A%23%23%20What%20it%20does%0A%0A…
