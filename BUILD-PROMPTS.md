@@ -42,8 +42,41 @@ requests / rotation favourites), Home & Car, Pets, Family Dates
 Classes / Work (days, times, places only), and a Work drawer (work
 days and times only) if we track work separately.
 
-Planning: a + New Plan button files a request; the other adult
-confirms; unconfirmed plans show as tentative.
+Planning: a + New Plan button files a request; it stays OFF-BOARD
+until the other adult confirms, then lands as firm. Pending
+meal/plan requests are never tentative board items.
+Shopping: tile + dedicated page; telling an assistant adds items,
+duplicates merge, +Store tags group the list (quote multi-word
+stores: +"Trader Joes"), re-adding with a new tag moves the store;
+in-store Not here -> Keep (stays open) or Got it at... (bought
+elsewhere, store recorded); check-off + clear bought.
+Meals: tile (next meal + plan progress) + cooking page: current
+plan (fresh + freezer/pantry), searchable meals-we-like library
+(favourites, recipe links), plan-to-date Fixed/Request (Request is
+off-board until confirmed); plan groceries send to shopping with
+dedupe.
+Household Knowledge Base (wiki): tile + drawer/page over a bundle
+based on Google OKF v0.3 — markdown files with YAML frontmatter,
+one concept per file, concept ID = path minus .md, only type
+required (fixed vocabulary: Shorthand/Preference/Rule/Routine/
+Person/Pet/Product/Place/Procedure), reserved index.md
+(okf_version) + log.md, bundle-absolute links, broken links
+tolerated, unknown keys preserved, export zip of the actual .md
+files. Household extensions x-fcc-* (fcc = Family Command Center;
+adopters substitute their own producer name): x-fcc-visibility
+everyone|parents|private-never-share enforced in rendering and
+external views, x-fcc-aliases trigger phrases + alias search,
+x-fcc-applies-to, x-fcc-authority, optional x-fcc-relations. One
+write action upsertKnowledgeConcept (auto index/log regen);
+list/get/search/export actions. Category index, rendered page with
+frontmatter chips, backlinks; mobile dock never covers content.
+Hard exclusions: secrets/PINs, student details, non-family PII,
+work-confidential, account numbers; money specifics parents-only
+or omitted.
+Top line: no "Now & this week" heading; date range on the buttons
+line, mosaic pulled up. Mobile compaction: Banner label, one-line
+abbreviated filters, Light/+Add on the banner line, small bottom
+dock with no counts.
 Plan a day: rank upcoming days for a goal, each with a labeled fit
 score (100 = best) and the reasons.
 Firmness on every item (fixed / key / tentative) and a year view
@@ -81,7 +114,9 @@ theme/banner/tile sizes/filter/toggles are per-viewer preferences.
 Declare actions so our assistants can maintain it: getBoard, addItem,
 updateItem, deleteItem, setItemStatus, setItemHighlighted, setPresence, setMed,
 updateMoneySnapshot, getHeroPromptSummary, refreshDailyHero,
-setHeroImage. Action descriptions must carry the guardrails (only set
+setHeroImage, addShoppingItem, setShoppingState, requestPlan,
+respondToRequest, upsertKnowledgeConcept, listKnowledgeConcepts,
+getKnowledgeConcept, searchKnowledge, exportKnowledgeBundle. Action descriptions must carry the guardrails (only set
 presence you actually know; classes days/times/places only; money
 never in hero motifs).
 
@@ -134,9 +169,19 @@ here), Children & School, Meals (week/requests/favourites), Home & Car,
 Pets, Family Dates (recurring, rolling forward), Classes / Work
 (days/times/places only), Work (work days and times only).
 
-Planning (+ New Plan, request-and-confirm, tentative until
-confirmed), Plan a day (ranked days with a labeled fit score,
-100 = best), firmness (fixed/key/tentative), and a year view.
+Planning (+ New Plan, request-and-confirm, OFF-BOARD until the
+other adult confirms — never a tentative board item), Plan a day
+(ranked days with a labeled fit score, 100 = best), firmness
+(fixed/key/tentative, for genuinely tentative settled items), and
+a year view. Shopping tile + page (+Store tags, dedupe merge,
+Not-here/Keep/Got-it-at), meals cooking page (plan fresh +
+freezer/pantry, meals-we-like library, Fixed/Request plan-to-date,
+groceries to shopping), and a Household Knowledge Base wiki based
+on Google OKF v0.3 with x-fcc-* extensions (see prompt (a) for the
+full spec). No "Now & this week" heading — date range on the
+buttons line; mobile compaction: Banner label, abbreviated
+one-line filters, Light/+Add on the banner line, small dock, no
+counts.
 
 State in localStorage: items, presence, med log, tile sizes, theme,
 banner, toggles, filter. Item schema: {id, title, detail, category,
@@ -181,9 +226,24 @@ of truth for household coordination. Rules:
    grades, enrollment, or work-confidential material. Ever.
 6. Planning (request-and-confirm). When one household member's
    plan needs the other's agreement ("we need to be there by 5"),
-   or they use + New Plan, file it as a request (heads-up, tentative) and notify the other
-   assistant; on confirmation, mark it firm. Nothing tentative gets
-   treated as solid in briefings.
+   or they use + New Plan, file it as an OFF-BOARD request and
+   notify the other assistant; it appears nowhere on the board
+   until the other adult confirms, then it lands firm. Meal
+   requests work the same way. Never park a pending request as a
+   tentative board item; tentative firmness is only for genuinely
+   tentative settled items, and nothing tentative gets treated as
+   solid in briefings.
+6b. Shopping, meals, knowledge. "Add X" (optionally +Store, quoted
+   if multi-word) goes to the shared shopping list with dedupe
+   merge; re-adding with a new store moves it. Report Not-here /
+   Keep / Got-it-at exactly as told. Meal plans are Fixed or
+   off-board Requests; plan groceries send to shopping deduped.
+   Durable household knowledge (shorthand, preferences, rules,
+   routines) goes to the Household Knowledge Base via the single
+   upsert action — check x-fcc-aliases before asking what a phrase
+   means. Never write secrets/PINs, student details, non-family
+   PII, work-confidential material, or account numbers into the
+   wiki; money specifics parents-only or omitted.
 7. Firmness (optional module): every item may carry fixed / key /
    tentative. Key = protected (date night, family dinner — never
    bumped casually). Tentative is excluded from "both free" answers
@@ -315,4 +375,26 @@ Privacy: sanitized snapshot only; no PII in logs or sample data; grep
 the diff before commit. If this Worker lives inside the Muse dashboard
 repo, keep it in a clearly named subfolder; do not mix secrets into
 starter/ or CONFIG blocks.
+
+---
+
+## (f) External-board auto-update requirements (on top of (e))
+
+```text
+Add the external board (EXTERNAL-BOARD.md) with auto-update, not
+static rebuilds: a small Worker + KV store on infrastructure we
+control. On every board change, push a server-side SANITIZED
+allowlist payload to the Worker (never finances/balances, presence,
+work/class detail, or parents/private knowledge-base concepts;
+shopping only in the parent PIN view). The external page polls a
+version endpoint about every 60s and re-renders on change. Pull
+check-offs and login/check-in entries back from KV, deduped by id,
+with stale-echo protection (a pulled check-off must not resurrect
+or undo a newer board state). A Worker cron does the morning
+rollover (new day, chores reset, hero/summary refresh) so no
+assistant run or approval prompt is needed for the daily cycle:
+zero recurring approval prompts — execution lives on our
+infrastructure, secrets in the host secret store, PINs hashed.
+Verify each PIN view, a check-off round-trip, dedupe on a repeated
+pull, and the rollover.
 ```

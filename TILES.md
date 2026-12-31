@@ -154,7 +154,9 @@ Rules of the registry:
 | Pets / Meds | [tiles/pets.md](tiles/pets.md) | tile | 1×1 |
 | Family Radar | [tiles/family-radar.md](tiles/family-radar.md) | tile | 2×2 |
 | This Week · Day by Day | [tiles/week.md](tiles/week.md) | tile | 2×2 |
-| Meals & Requests | [tiles/meals.md](tiles/meals.md) | tile | 1×1 |
+| Meals & Cooking | [tiles/meals.md](tiles/meals.md) | tile | 1×1 |
+| Shopping List | [tiles/shopping.md](tiles/shopping.md) | tile | 1×1 |
+| Household Knowledge Base | [tiles/knowledge-base.md](tiles/knowledge-base.md) | tile | 1×1 |
 | Todos & Chores | [tiles/todos.md](tiles/todos.md) | tile | 1×1 |
 | Children & School | [tiles/school.md](tiles/school.md) | tile | 1×1 |
 | Drawers (all seven) | [tiles/drawers.md](tiles/drawers.md) | drawer | — |
@@ -178,3 +180,14 @@ the issue directly or by handing them one prefilled link to click
 and press Submit. If they say no, drop it without nagging. Full flow
 and a worked example:
 [CONTRIBUTING.md — Recommendation: submit your new section back](CONTRIBUTING.md#recommendation-submit-your-new-section-back--your-assistant-does-the-work).
+
+## Tiles with a page behind them
+
+Some tiles are doorways to a dedicated page or drawer rather than
+the whole feature: **Shopping** (full list page for in-store use,
+store tags, not-here flow), **Meals & Cooking** (plan + library +
+plan-to-date), and the **Household Knowledge Base** (an OKF v0.3
+wiki bundle with `x-fcc-*` household extensions). The tile spec
+still governs: the tile shows the glanceable slice, the page holds
+the depth, and the prompt keeps both true. These are still tiles —
+spec plus prompt — not code-level integrations.

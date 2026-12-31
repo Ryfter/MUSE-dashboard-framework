@@ -192,6 +192,17 @@ and registry rules: [TILES.md](TILES.md); per-tile specs in
 - **Rail**: vertical drawer tabs with open-count badges; active tab
   fills with the accent color. On phones it becomes a floating bottom
   dock with horizontal labels.
+- **Top line**: there is **no "Now & this week" heading** — the date
+  range rides on the buttons line (with All / Show done), and the
+  mosaic pulls up directly under the command bar. A heading that
+  repeats what the date range already says costs a screenful on a
+  phone.
+- **Mobile compaction**: the banner carries a short **Banner**
+  label; member filters collapse to one line of abbreviated labels;
+  **Light** (theme) and **+Add** sit on the banner line instead of
+  taking their own row; the bottom dock stays small and carries
+  **no count badges** (counts are desktop-rail information — on a
+  phone they are noise over content).
 
 ## Tile catalog
 
@@ -206,7 +217,9 @@ and registry rules: [TILES.md](TILES.md); per-tile specs in
 | Pets / Meds | AM/PM medication check-off, resets daily | Med log | 1×1 |
 | Family Radar | Per-member presence, next item, staleness | Presence + items | 2×2 |
 | This Week · Day by Day | Rolling 7 days from today, expandable, owner dots, add-to-day | Dated items | 2×2 |
-| Meals quick tile | Tonight / tomorrow / latest request | Meals items | 1×1 |
+| Meals quick tile | Next meal + plan progress; cooking page behind it | Meal plan + library | 1×1 |
+| Shopping List | Open count by store; dedicated page for the trip | Shopping items | 1×1 |
+| Household Knowledge Base | Wiki doorway: count, recent concepts, search | OKF bundle (see below) | 1×1 |
 | Children & School quick tile | Next school items | Children items | 1×1 |
 
 Each tile above is a tile with a spec in [tiles/](tiles/)
@@ -222,7 +235,7 @@ ambient tiles (weather, clock) must stay small.
 |---|---|---|
 | Finances | Computed incoming/bills this week, balance snapshot, dated money items | Snapshot here only; money last in All |
 | Children & School | School dates, forms, rides, deadlines | |
-| Meals & Food | Three buckets: this week's meals, requests, rotation favourites | Requests make the board two-way |
+| Meals & Food | Cooking page: current plan (fresh + freezer/pantry), meals-we-like library, plan-to-date | Requests are off-board until confirmed (below) |
 | Home & Car | Errands, maintenance, car sharing | |
 | Pets | Roster, daily med routine, vet/supply reminders | Med check-off shared with tile |
 | Family Dates | Birthdays (with turning ages), holidays, visits — recurring, rolling forward | Only soon ones surface on the dashboard |
@@ -230,6 +243,62 @@ ambient tiles (weather, clock) must stay small.
 
 Households that track work apart from classes add a **Work drawer**:
 work days and times only, never meeting titles, clients, or projects.
+
+## Shopping, meals, and the knowledge base
+
+Three sections grew past quick tiles; each has a full spec in
+[tiles/](tiles/):
+
+- **Shopping list** ([tiles/shopping.md](tiles/shopping.md)): tile +
+  dedicated page. Either assistant adds conversationally; duplicates
+  merge; a `+Store` tag (quoted for multi-word stores,
+  `+"Trader Joes"`) groups the list, and re-adding with a new tag
+  moves the item. In-store, **Not here** marks an item unavailable
+  at its tagged store, then **Keep** (stays open) or **Got it at…**
+  (bought elsewhere, store recorded). Check-off + Clear bought
+  finish the trip. On the external board, shopping is
+  parent-PIN-only.
+- **Meals & cooking** ([tiles/meals.md](tiles/meals.md)): tile shows
+  the next meal and plan progress; the cooking page holds the
+  current plan (fresh and freezer/pantry together), the searchable
+  meals-we-like library (favourites, recipe links), and
+  plan-to-date as **Fixed** or **Request**. Plan groceries send to
+  the shopping list with dedupe.
+- **Household Knowledge Base**
+  ([tiles/knowledge-base.md](tiles/knowledge-base.md)): a wiki of
+  shorthand, preferences, rules, routines, people/pets/products/
+  places, and procedures — the durable memory a future assistant
+  inherits. It is explicitly based on **Google OKF v0.3**: a bundle
+  of markdown files with YAML frontmatter, one concept per file,
+  concept ID = path minus `.md`, only `type` required, reserved
+  `index.md` (with `okf_version`) and `log.md`, bundle-absolute
+  links, broken links tolerated, unknown frontmatter keys
+  preserved, and export as a zip of the actual `.md` files (never
+  database rows). Household semantics ride in **`x-fcc-*`**
+  extension keys (`fcc` = Family Command Center; adopters
+  substitute their own producer name per OKF's
+  `x-<producer>-<name>` convention): `x-fcc-visibility`
+  (`everyone` / `parents` / `private-never-share`, enforced in
+  rendering and external views), `x-fcc-aliases` (trigger phrases +
+  alias search), `x-fcc-applies-to`, `x-fcc-authority`, optional
+  `x-fcc-relations`. The `type` vocabulary is fixed: Shorthand /
+  Preference / Rule / Routine / Person / Pet / Product / Place /
+  Procedure. One assistant write action (`upsertKnowledgeConcept`)
+  creates/updates a concept and auto-regenerates index + log;
+  list/get/search/export actions read it back. Hard exclusions:
+  secrets/PINs, student details, non-family PII, work-confidential
+  material, account numbers; money specifics parents-only or
+  omitted.
+
+**Pending requests are off-board.** A meal or plan request awaiting
+the other adult's confirmation does **not** appear on the board —
+not even as a tentative item. It lives in the request flow (the
+other adult sees the ask, not a half-plan), and only confirmation
+puts it on the board, as firm. Firmness `tentative` still exists
+for genuinely tentative *settled* items ("neighbors might visit");
+it is not a parking state for unconfirmed requests. This distinction
+is load-bearing: a board that shows unconfirmed plans teaches
+everyone to distrust it.
 
 ## Member filtering
 
@@ -274,7 +343,10 @@ together.
   bottom dock, drawer becomes a slide-up sheet with a drag handle,
   hero shortens, command bar wraps.
 - **≤480px**: single-column tiles at natural height; All + Show done
-  stay on one line together; form fields stack.
+  stay on one line together; form fields stack. Mobile compaction
+  applies (above): Banner label, one-line abbreviated filters,
+  Light/+Add on the banner line, small dock with no counts, date
+  range on the buttons line and no "Now & this week" heading.
 - No horizontal overflow at any width; the bottom dock never covers
   content (canvas gets bottom padding).
 
@@ -303,13 +375,19 @@ Add when the board earns them (build prompts in BUILD-PROMPTS.md):
   free), each with a labeled fit score (100 = best) and
   plain-language reasons.
 - **Year view**: month heatmaps where together time glows gold.
-- **Planning** (request-and-confirm): **+ New Plan** files a plan,
-  the other person confirms, and it lands on the board as firm. Until
-  then it shows as tentative.
+- **Planning** (request-and-confirm): **+ New Plan** files a request;
+  it stays **off-board until the other adult confirms**, then lands
+  on the board as firm. Pending requests are never shown as
+  tentative board items (see "Pending requests are off-board"
+  above). Meal requests follow the same rule.
 - **External board**: a PIN-login page for household members without
   dashboard access — sanitized summary plus their todos/chores, a
-  login check-in log, and check-off write-back, fed by a morning
-  snapshot. See [EXTERNAL-BOARD.md](EXTERNAL-BOARD.md).
+  login check-in log, and check-off write-back, kept current by a
+  Worker + KV auto-update pattern (server-side sanitized push on
+  change, pull of check-offs/logins, morning rollover, ~60s version
+  polling) with zero recurring approval prompts. Shopping appears
+  in the parent PIN view only. See
+  [EXTERNAL-BOARD.md](EXTERNAL-BOARD.md).
 
 Where an assistant gets the information for all of this:
 [SOURCES.md](SOURCES.md).

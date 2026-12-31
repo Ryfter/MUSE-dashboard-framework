@@ -42,6 +42,9 @@ it done and when.
   optional parent PIN loads everything.
 - **Session cookie** keeps them logged in for the day; a "switch
   user" button clears it when someone else picks up the device.
+- **Shopping is parent-PIN-only.** The shared shopping list
+  ([tiles/shopping.md](tiles/shopping.md)) appears only in the
+  parent view; children's views never include it.
 - **Rate-limit PIN attempts** in the server layer (e.g. lock the PIN
   pad for a few minutes after several misses). A 4-digit PIN without
   rate limiting is a suggestion, not a gate.
@@ -55,7 +58,51 @@ if a child has not checked in by a set time. The log is the point —
 it turns a snapshot into a small accountability loop: publish chores,
 kid logs in, checks them off, parents see it on the dashboard.
 
-## Write-back: check-offs and "Request update"
+## Auto-update: Worker + KV, not static rebuilds
+
+The current pattern is a small **Worker + KV store** (Cloudflare
+Workers/KV is one proven shape; any equivalent edge/serverless
+store works) that keeps the external page current continuously —
+no snapshot rebuilds, no deploy hooks, no assistant-as-timer:
+
+- **Sanitized push on change.** Whenever the board changes, the
+  board's server side pushes a **sanitized allowlist payload** to
+  the Worker: only the fields each PIN view may see (today, the
+  week, that person's todos; shopping in the parent view only).
+  Sanitization happens server-side before the push — never ship
+  the full board and hide fields in the page. Finances/balances,
+  presence, work/class detail, and `parents` /
+  `private-never-share` knowledge-base concepts never leave.
+- **Pull check-offs and logins.** Chore check-offs and login/
+  check-in entries written to KV are pulled back to the main board
+  **deduped by entry id**, with **stale-echo protection**: a pulled
+  entry must not resurrect a deleted todo or undo a newer board
+  state — compare ids/timestamps and apply each external entry
+  exactly once.
+- **Morning rollover by Worker cron.** A scheduled Worker job rolls
+  the day over (new date, daily chores reset, summary/hero refresh
+  hooks) at a set local time. The daily cycle needs no assistant
+  run and no human tap.
+- **Version polling.** The external page polls a lightweight
+  version endpoint about **every 60 seconds** and re-renders when
+  the version changes, so a check-off on the main board (or a new
+  chore) appears on the kid's screen within a minute. The page
+  still shows its last-updated time honestly.
+- **Zero recurring approval prompts.** The design rule: move
+  execution to infrastructure the household controls (the Worker,
+  its cron, its KV) so keeping the external page current never
+  generates a daily approval card, deploy click, or assistant
+  babysitting run. Approvals are for setup and for genuinely new
+  actions, not for the loop.
+- **PIN views are sanitized allowlists.** Each PIN maps to a view
+  definition listing exactly what it may render; the Worker serves
+  only that slice. PINs are stored hashed in the host secret store,
+  attempts rate-limited, and secrets never live in a repo or chat.
+  The served page is reachable by anyone with the URL, which is
+  exactly why the PIN gate and the allowlist exist.
+- **"Request update"** remains as a manual nudge: it flags KV, and
+  the next push/poll cycle refreshes the page — a fallback, not
+  the mechanism.
 
 The external page is driven by a **snapshot** (sanitized HTML or JSON
 the Worker renders). Two things still need durable storage behind it:
@@ -130,8 +177,11 @@ digits.
 | `POST /api/checkoff` | Browser (session) | Record todo id + who + timestamp in KV |
 | `POST /api/request-update` | Browser (session) | Set request-update flag + timestamp in KV |
 | `POST /api/publish` | Assistant | `Authorization: Bearer <PUBLISH_TOKEN>` — replace snapshot JSON/HTML + `lastUpdated` in KV |
+| `GET /api/version` | Browser (session) | Lightweight version stamp; page polls ~every 60s and re-renders on change |
 
-Optional read helpers for the assistant (`GET /api/checkoffs`, `GET
+A **Worker cron trigger** does the morning rollover (new day,
+daily chores reset, summary refresh) so the daily cycle needs no
+assistant run or approval prompt. Optional read helpers for the assistant (`GET /api/checkoffs`, `GET
 /api/login-log`, `GET /api/flags`) keep maintenance simple; the Worker
 can expose them with the same publish token or a separate read token.
 
@@ -208,36 +258,48 @@ live, no interaction.
 
 ## What the external summary includes — and never includes
 
-Includes: today, the coming week, family events, that person's todos.
-Never includes: finances or balances, presence/location, work or
-class detail, anything about people outside the household. Add
-`noindex` so search engines leave it alone. When in doubt, leave it
-off the external page; the main dashboard is where detail lives.
+Includes: today, the coming week, family events, that person's
+todos; the shopping list in the **parent PIN view only**. Never
+includes: finances or balances, presence/location, work or class
+detail, pending (unconfirmed) plan/meal requests, `parents` or
+`private-never-share` knowledge-base concepts, anything about
+people outside the household. Add `noindex` so search engines leave
+it alone. When in doubt, leave it off the external page; the main
+dashboard is where detail lives.
 
 ## Setup checklist
 
 1. Add the todos tile to the main board; agree the assignee list.
 2. **Worker + KV:** give your agent [BUILD-PROMPTS.md (e)](BUILD-PROMPTS.md#e-external-board-cloudflare-worker--kv)
-   (or EXTERNAL-BOARD + Cloudflare agent-setup prompt). Deploy one Worker
-   with KV bound; confirm secrets are in Wrangler only.
+   plus the auto-update requirements in (f). Deploy one Worker
+   with KV bound; confirm secrets are in Wrangler only. Implement
+   PIN auth (hashed, rate-limited), sanitized push endpoint,
+   check-off/login pull with dedupe + stale-echo protection,
+   version endpoint (~60s page polling), and the morning-rollover
+   Worker cron.
 3. Choose PINs; agent stores hashes via `wrangler secret put`. Generate
    a long random `PUBLISH_TOKEN` for the household assistant; store in
    the assistant's secret store, not the repo.
-4. Assistant publishes the first snapshot via `POST /api/publish`,
-   then verifies: each PIN loads the right view, a check-off lands in
-   KV, the login log records the visit, last-updated time is shown,
-   invalid PINs hit rate limits.
+4. Assistant publishes the first sanitized payload via
+   `POST /api/publish`, then verifies: each PIN loads only its
+   allowlisted view (shopping parent-only), a check-off round-trips
+   exactly once, a repeated pull dedupes, the login log records the
+   visit, version polling refreshes within ~60s, the rollover
+   fires, last-updated time is shown, invalid PINs hit rate limits.
 5. Bookmark the Worker URL on each device. Watch the first few mornings
    before adding streaks or nudges.
 
 ## Assistant maintenance prompt
 
-> Each morning, and whenever todos change: read the board, build the
-> sanitized external snapshot (summary + per-person todos; never
-> finances, presence, or work/class detail), and publish it to the
-> Cloudflare Worker with `POST /api/publish` and the publish token.
-> Confirm the live last-updated time. Poll KV (or the Worker's read
-> APIs) for login log entries, chore check-offs, and request-update
-> flags; sync check-offs and check-ins back to the main board;
-> republish immediately when a request-update flag is set. Report a
-> missed morning check-in only if the household asked for that nudge.
+> The Worker + KV auto-update loop runs itself: sanitized push on
+> board change, ~60s version polling on the page, morning rollover
+> by Worker cron — zero recurring approval prompts. Your job is
+> oversight, not operation: pull login/check-in entries and chore
+> check-offs from KV deduped by id with stale-echo protection, sync
+> them to the main board exactly once, and verify periodically that
+> each PIN view still shows only its allowlist (shopping parent-PIN
+> only; never finances, presence, work/class detail, pending
+> requests, or parents/private knowledge-base concepts). Report a
+> missed morning check-in only if the household asked for that
+> nudge; report a broken push/pull/rollover like a firing, not
+> silently.

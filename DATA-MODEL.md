@@ -52,9 +52,12 @@ Rules:
   their section glow. Done items leave the strip. Either adult (or
   their assistant) may flag/unflag; it is a human judgment, never
   inferred.
-- **Firmness and Planning.** An unconfirmed plan is an item with
-  `firmness: "tentative"` and `headsUp: true`; confirming it sets
-  `fixed` or `key`. Plan a day scores are derived, never stored.
+- **Firmness and Planning.** A pending meal/plan **request is
+  off-board**: it is a request record (below), never a board item,
+  and never parked as `firmness: "tentative"`. Only the other
+  adult's confirmation creates the board item, firm (`fixed` or
+  `key`). `tentative` is reserved for genuinely tentative settled
+  items. Plan a day scores are derived, never stored.
 - **Source attribution.** Set `source` to where the fact came from
   ([SOURCES.md](SOURCES.md)).
 - **Escape on render.** Item text is user input; render with
@@ -70,6 +73,79 @@ Derived views (not stored):
 - *Next up*: soonest open dated item from today.
 - *Briefing*: computed sentences from today's items + heads-ups +
   presence.
+
+## Plan / meal requests (off-board until confirmed)
+
+```jsonc
+{
+  "id": "req-…", "kind": "plan",        // plan | meal
+  "title": "Dinner with neighbors", "date": "2026-01-10",
+  "from": "me", "to": "spouse",
+  "status": "pending",                  // pending | confirmed | declined
+  "itemId": ""                          // set only on confirmation
+}
+```
+
+A `pending` request renders **nowhere on the board** — not in the
+mosaic, week, drawers, All view, briefing counts as a plan, or the
+external board. The other adult sees the ask in the request flow;
+confirmation creates the firm board item and links `itemId`;
+decline leaves no board residue. (A briefing may say "1 request
+waiting for an answer" — that is about the ask, not the plan.)
+
+## Shopping items
+
+```jsonc
+{
+  "id": "shop-…", "name": "Oat milk", "qty": "2",
+  "store": "Trader Joes",       // from a +Store / +"Multi Word" tag; "" = untagged
+  "state": "open",              // open | bought | not-available
+  "boughtAt": "",               // set by Got-it-at when it differs from store
+  "addedBy": "spouse", "highlighted": false
+}
+```
+
+Adding an already-open item **merges** (quantity/note update, no
+duplicate line); re-adding with a different store tag **moves** the
+item. `not-available` is the Not-here state: Keep returns it to
+`open`; Got-it-at sets `bought` + `boughtAt`. Clear bought deletes
+`bought` items in one action. External views: parent PIN only.
+
+## Meal plan and meals-we-like library
+
+```jsonc
+// plan entry: dated, settled (Fixed) — requests live above, off-board
+{ "date": "2026-01-09", "dish": "Soup night", "source": "freezer" } // fresh | freezer | pantry
+// library entry
+{ "dish": "Soup night", "tags": ["easy", "winter"], "favourite": true,
+  "recipeUrl": "…", "notes": "One adult skips peppers" }
+```
+
+Plan-to-date offers **Fixed** (creates a plan entry) or **Request**
+(creates an off-board request). Plan groceries generate shopping
+items through the shopping dedupe merge.
+
+## Household Knowledge Base (OKF v0.3 bundle)
+
+Concepts are markdown files with YAML frontmatter — one concept per
+file, concept ID = bundle path minus `.md`, only `type` required
+(fixed vocabulary: Shorthand / Preference / Rule / Routine /
+Person / Pet / Product / Place / Procedure). Reserved `index.md`
+(declares `okf_version`) and `log.md`; bundle-absolute links;
+broken links tolerated; unknown frontmatter keys preserved on
+round-trip. Household extensions use the `x-fcc-` prefix (`fcc` =
+Family Command Center; adopters substitute their own producer name
+per OKF `x-<producer>-<name>`): `x-fcc-visibility`
+(`everyone|parents|private-never-share`, enforced in rendering and
+external views), `x-fcc-aliases`, `x-fcc-applies-to`,
+`x-fcc-authority`, optional `x-fcc-relations`. Provenance/lifecycle
+frontmatter (`sources`, `generated`, `verified`, `status`,
+`stale_after`, `superseded_by`) follows OKF. Internal storage may
+be rows, but **export is a zip of the actual `.md` files**. Full
+spec: [tiles/knowledge-base.md](tiles/knowledge-base.md). Hard
+exclusions: secrets/PINs, student details, non-family PII,
+work-confidential material, account numbers; money specifics
+parents-only or omitted.
 
 ## Presence
 
@@ -139,6 +215,13 @@ assistants can maintain it conversationally:
 | `getHeroPromptSummary` | Today+soon summary, motifs, rotated style, ready image prompt (money excluded) |
 | `refreshDailyHero` | Regenerate today's hero from board data; safe to call when stale |
 | `setHeroImage` | Set hero directly (date, caption, style, image) after external generation |
+| `addShoppingItem` | Add/merge a shopping item; parse `+Store` / `+"Multi Word"` tags; re-add with a new tag moves the store |
+| `setShoppingState` | Check off, Not here, Keep, Got-it-at (records bought-at store), clear bought |
+| `requestPlan` / `respondToRequest` | File an off-board plan/meal request; confirm creates the firm item, decline leaves no residue |
+| `upsertKnowledgeConcept` | **The one KB write action**: create/update one OKF concept; auto-regenerates `index.md`, appends `log.md`; preserves unknown keys |
+| `listKnowledgeConcepts` / `getKnowledgeConcept` | Browse the bundle by type / read one concept with backlinks |
+| `searchKnowledge` | Search titles, tags, body, and `x-fcc-aliases` trigger phrases |
+| `exportKnowledgeBundle` | Zip of the actual `.md` files (portable OKF bundle, not DB rows) |
 
 Design notes:
 

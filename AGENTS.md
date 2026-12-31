@@ -9,12 +9,16 @@ This repo is the Family Dashboard Framework: docs plus a working static starter 
 - DATA-MODEL.md — item schema and suggested action API
 - DAILY-HERO.md — daily overview image system
 - SOURCES.md — where assistants pull board information from, with cadence and privacy rules
+- tiles/knowledge-base.md — Household Knowledge Base: OKF v0.3 bundle + x-fcc-* extensions
+- tiles/shopping.md / tiles/meals.md — shopping list and meals/cooking workflows
 - CONTRIBUTING.md — how to propose a new tile (prefilled submission flow)
 - PRIVACY-CHECKLIST.md — de-identification rules; non-negotiable
 
 ## Terminology
 - A dashboard section is a **tile**. "Plugin" is reserved for a future code-level integration; do not rename tiles to plugins.
 - Filters: All, Family, individuals, Pets. Drawers hold depth; the dashboard shows now plus about a week, big-deal only.
+- Pending meal/plan requests are OFF-BOARD until the other adult confirms — never tentative board items.
+- Knowledge base extensions are `x-fcc-*` only (fcc = Family Command Center; adopters substitute their own producer name).
 - Money is present but never the headline/focus.
 
 ## Working rules

@@ -181,9 +181,14 @@ One pass a week over whichever of these the school publishes:
 - **Feeds:** Todos & Chores and, if used, the external board
   ([EXTERNAL-BOARD.md](EXTERNAL-BOARD.md)).
 - **How to check:** adults tell their assistant; check-offs and
-  check-ins come back from the external board's store.
-- **Cadence:** on change; snapshot each morning.
-- **Privacy:** each person sees only their own external view.
+  check-ins come back from the external board's Worker + KV store,
+  pulled deduped by id with stale-echo protection.
+- **Cadence:** on change — sanitized push to the Worker on every
+  board change, page polls version ~every 60s, Worker cron does
+  the morning rollover. No daily snapshot rebuild, no recurring
+  approval prompts.
+- **Privacy:** each person sees only their own allowlisted PIN
+  view; shopping is parent-PIN-only.
 
 ## Starter checklist
 
@@ -202,6 +207,8 @@ One pass a week over whichever of these the school publishes:
 | Pharmacy and pet meds | Pets, Heads-Up | Weekly | Email or self-report |
 | Package deliveries | Heads-Up | Daily | Email connector |
 | Photo album | Hero | Daily | Connector |
+| Household telling (shopping/meals/knowledge) | Shopping, Meals, Knowledge Base | On change | Self-report |
+| External board Worker + KV | Todos check-offs, check-ins | Push on change; ~60s poll; cron rollover | Household infrastructure |
 
 ### First week setup order
 
@@ -218,3 +225,22 @@ One pass a week over whichever of these the school publishes:
 7. **Day 7:** review what landed. Delete noise, fix duplicates, and
    disconnect anything that added nothing. Add photos and deliveries
    only if wanted.
+
+### Shopping, meals, and household knowledge
+
+- **Feeds:** Shopping List, Meals & Cooking, Household Knowledge
+  Base ([tiles/shopping.md](tiles/shopping.md),
+  [tiles/meals.md](tiles/meals.md),
+  [tiles/knowledge-base.md](tiles/knowledge-base.md)).
+- **How to check:** these are told, not scraped — "add oat milk
+  +Costco", "soup night Friday", "the big bag means…". The
+  assistant files them through the action API with dedupe merge
+  (shopping), Fixed-vs-off-board-Request discipline (meals), and
+  the single KB upsert action (knowledge).
+- **Cadence:** on change. A weekly meal-planning prompt only if the
+  household asked for one.
+- **Privacy:** shopping/dietary detail stays household-private and
+  off children's external views; the knowledge base hard-excludes
+  secrets/PINs, student details, non-family PII, work-confidential
+  material, and account numbers, with `x-fcc-visibility` enforced
+  in rendering and external views.

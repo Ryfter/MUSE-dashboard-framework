@@ -8,7 +8,8 @@ app nobody opens.
 The look: a collapsible hero banner with a daily overview image, a
 sticky command bar with member filter pills, a resizable bento mosaic
 of tiles (briefing, weather, clock/next-up, heads-ups, house pulse,
-pets, family radar, day-by-day week, meals, school), and slide-out
+pets, family radar, day-by-day week, meals, shopping, school, and a
+household knowledge base wiki), and slide-out
 drawers for everything deeper (finances, children & school, meals, home &
 car, pets, family dates, classes/work). Dark forest-green and warm
 cream themes, serif display headings, pill navigation.
@@ -54,6 +55,20 @@ The principles are the product:
 - **Honest states.** No fake "synced 4m ago," no sample fiction
   dressed as real data, presence always shows when it was updated. An
   empty tile says so.
+- **A household knowledge base that outlives any one assistant.**
+  Shorthand, preferences, rules, and routines live in a wiki bundle
+  based on Google OKF v0.3 (markdown + YAML frontmatter, exportable
+  as real files) with `x-fcc-*` household extensions for visibility,
+  aliases, and authority — so a future assistant inherits what the
+  household already settled. See
+  [tiles/knowledge-base.md](tiles/knowledge-base.md).
+- **Shopping and meals as real workflows.** A store-tagged shopping
+  list (`+Costco`, `+"Trader Joes"`) with dedupe merge and a
+  not-here/keep/got-it-at flow; a cooking page with the current
+  plan (fresh + freezer/pantry), a meals-we-like library, and
+  Fixed/Request plan-to-date. Pending meal/plan requests stay
+  **off-board until the other adult confirms** — never tentative
+  board items.
 
 Who it's for: couples and families using personal AI assistants who
 want one shared, glanceable household board; anyone who wants the
@@ -114,7 +129,7 @@ you want a household command board; point it at [BUILD-PROMPTS.md](BUILD-PROMPTS
 | `DATA-MODEL.md` | Item schema and the suggested backend/action API |
 | `SOURCES.md` | Where an assistant pulls board information from: feeds, cadence, access, privacy, first-week setup |
 | `DAILY-HERO.md` | The daily overview-image system: rotation, prompt template, guardrails |
-| `EXTERNAL-BOARD.md` | Optional workflow: PIN-gated external page (kids' chores, check-in log) on Cloudflare Worker + KV, snapshot published by your assistant |
+| `EXTERNAL-BOARD.md` | Optional workflow: PIN-gated external page (kids' chores, check-in log) on Cloudflare Worker + KV auto-update — sanitized push, deduped pull, cron rollover, ~60s polling, zero recurring approval prompts |
 | `BUILD-PROMPTS.md` | Copy-paste prompts: shared AI space, local app, maintenance protocol, restyle, external board |
 | `PRIVACY-CHECKLIST.md` | What to keep off a shared board; de-identification checklist |
 | `LICENSE` | MIT-style license, no names attached |
@@ -128,6 +143,16 @@ best), firmness, year view, a snap-grid mosaic, Todos & Chores, and a
 Work drawer. The [external board](EXTERNAL-BOARD.md) is a separate
 Cloudflare Worker (not in the static starter). See
 [FRAMEWORK.md](FRAMEWORK.md#optional-modules).
+
+**Starter parity, honestly:** the starter predates the newest
+framework sections and does not yet implement the Household
+Knowledge Base wiki, the store-tagged shopping page, the meals
+cooking page/library, the top-line/mobile-compaction changes, or
+Worker + KV external auto-update. Those are specified in
+FRAMEWORK.md and tiles/ for shared/AI-maintained builds (Path B);
+the starter remains a working layout-and-rules prototype, not a
+feature-complete mirror. Its Planning flow already keeps pending
+requests off the board until confirmed.
 
 ## Two adoption paths
 
@@ -230,6 +255,50 @@ link you click and press Submit. Say no and it drops the idea, no
 nagging. See
 [CONTRIBUTING.md](CONTRIBUTING.md#recommendation-submit-your-new-section-back--your-assistant-does-the-work).
 
+## Changelog
+
+### 2026-12-30
+
+- **Household Knowledge Base / wiki** (new
+  [tiles/knowledge-base.md](tiles/knowledge-base.md)): explicitly
+  based on Google OKF v0.3 — markdown + YAML frontmatter bundle, one
+  concept per file, concept ID = path minus `.md`, only `type`
+  required, reserved `index.md`/`log.md`, bundle-absolute links,
+  broken links tolerated, unknown keys preserved, export zip of the
+  actual `.md` files. Household extensions `x-fcc-*` (`fcc` =
+  Family Command Center; adopters substitute their own producer
+  name): visibility (`everyone|parents|private-never-share`,
+  enforced in rendering/external views), aliases + alias search,
+  applies-to, authority, optional relations. Fixed type vocabulary
+  (Shorthand/Preference/Rule/Routine/Person/Pet/Product/Place/
+  Procedure), one upsert write action with auto index/log regen,
+  list/get/search/export actions, hard privacy exclusions.
+- **Shopping list** (new [tiles/shopping.md](tiles/shopping.md)):
+  tile + dedicated page, tell-an-assistant adds, dedupe merge,
+  `+Store` tags (quoted multi-word supported, re-add moves store),
+  Not-here/Keep/Got-it-at flow, check-off/clear bought, external
+  shopping parent-PIN-only.
+- **Meals & cooking** ([tiles/meals.md](tiles/meals.md) rewritten):
+  next-meal + plan-progress tile; cooking page with current plan
+  (fresh + freezer/pantry), searchable meals-we-like library
+  (favourites, recipe links), Fixed/Request plan-to-date, plan
+  groceries → shopping with dedupe.
+- **External board auto-update** ([EXTERNAL-BOARD.md](EXTERNAL-BOARD.md)):
+  Worker + KV pattern replaces static snapshot rebuilds — sanitized
+  allowlist push on change, deduped pull of check-offs/logins with
+  stale-echo protection, Worker cron morning rollover, ~60s version
+  polling, zero recurring approval prompts.
+- **Top line & mobile compaction:** no "Now & this week" heading;
+  date range on the buttons line, mosaic pulled up; Banner label,
+  one-line abbreviated filters, Light/+Add on the banner line,
+  small dock with no counts.
+- **Correction:** pending meal/plan requests are **off-board until
+  the other adult confirms**, everywhere the docs previously said
+  they show as tentative. `tentative` firmness remains for
+  genuinely tentative settled items only.
+- Starter unchanged this round; parity gaps listed under "What the
+  starter covers" above.
+
 ## Provenance
 
 This framework came from a real household board. It was built over a
@@ -266,3 +335,4 @@ stuff that should not travel.
 
 MIT-style; see `LICENSE`. Build your own, share your own, keep your
 household's data yours.
+
