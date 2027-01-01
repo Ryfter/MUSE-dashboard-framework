@@ -1,0 +1,34 @@
+# OS junk
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor / IDE (local settings only; do not ignore shared config if added later)
+*.swp
+*.swo
+*~
+.idea/
+*.sublime-workspace
+
+# Dependencies (if Node tooling is added)
+node_modules/
+
+# Local secrets and env (keep *.example tracked)
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Cloudflare Wrangler local state (see BUILD-PROMPTS.md)
+.wrangler/
+
+# Logs and debug output
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
